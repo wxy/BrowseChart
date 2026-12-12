@@ -1,6 +1,6 @@
 import type { RecordingHealth } from '../recording-health.js';
 import type { GraphFilters, GraphPageQuery, GraphPageResult, SessionMetadata } from '../../lib/graph/query.js';
-import type { TreeDay } from '../../lib/graph/tree-day.js';
+import type { TreeDay, TreeNodeDetails } from '../../lib/graph/tree-day.js';
 import type { OceanDay } from '../../lib/graph/ocean-day.js';
 import type { WaterfallTimeline } from '../../lib/graph/waterfall.js';
 import { BaseMessage, BaseResponse } from './common.js';
@@ -330,7 +330,7 @@ export namespace BackgroundResponses {
   export interface GetWaterfallTimelineResponse extends BaseResponse, WaterfallTimeline {}
   export interface GetTreeDayResponse extends BaseResponse, TreeDay {}
   export interface GetOceanDayResponse extends BaseResponse, OceanDay {}
-  export interface GetTreeNodesResponse extends BaseResponse { nodes: NavNode[]; }
+  export interface GetTreeNodesResponse extends BaseResponse { nodes: TreeNodeDetails[]; }
   export interface GetTabIdResponse extends BaseResponse {
     tabId?: number;
   }

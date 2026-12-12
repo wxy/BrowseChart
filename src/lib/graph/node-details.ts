@@ -34,13 +34,18 @@ export function renderNodeDetails(node: NavNode, isTracking: boolean): DocumentF
     const date = new Date(node.timestamp);
     addRow(table, _('content_time_label', '时间'), `${date.toLocaleDateString()} ${date.toLocaleTimeString()}`);
   }
-  addRow(table, _('content_status_label', '状态'),
-    node.isClosed ? _('content_status_closed', '已关闭') : _('content_status_active', '活跃'));
+  const closed = node.isClosed || node.closeTime !== undefined;
+  const status = closed ? _('content_status_closed', '已关闭')
+    : node.sessionEndTime !== undefined ? _('content_status_session_ended', '会话已结束')
+    : _('content_status_active', '活跃');
+  addRow(table, _('content_status_label', '状态'), status);
   if (isTracking) addRow(table, _('content_tracking_page_label', '跟踪页面'), _('content_yes', '是'));
-  if (node.visitDuration) {
+  const endTime = node.closeTime ?? node.sessionEndTime;
+  if (node.visitDuration !== undefined) {
     addRow(table, _('content_duration_label', '时长'), formatDuration(node.visitDuration));
-  } else if (!node.isClosed && node.timestamp) {
-    addRow(table, _('content_duration_label', '时长'), `${formatDuration(Date.now() - node.timestamp)} ...`);
+  } else if (node.timestamp && !node._timeUnknown && (endTime !== undefined || !closed)) {
+    const duration = Math.max(0, (endTime ?? Date.now()) - node.timestamp);
+    addRow(table, _('content_duration_label', '时长'), formatDuration(duration) + (endTime === undefined ? ' ...' : ''));
   }
   if (node.visitCount) addRow(table, _('content_count_label', '次数'), String(node.visitCount));
   if (node.spaRequestCount) addRow(table, _('content_spa_request_count', '请求'), String(node.spaRequestCount));

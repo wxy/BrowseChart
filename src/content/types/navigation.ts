@@ -17,6 +17,9 @@ export interface NavNode {
   url?: string;
   favicon?: string;
   isClosed?: boolean;
+  closeTime?: number;
+  sessionEndTime?: number;
+  visitDuration?: number;
   renderX?: number;
   renderY?: number;
   [key: string]: any; // 允许其他属性

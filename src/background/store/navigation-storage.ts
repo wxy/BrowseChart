@@ -2,7 +2,7 @@ import { recordingHealth } from '../recording/health.js';
 import { indexedNode, indexedEdge, nodeUrlDomain } from './graph-index.js';
 import { QueryCache } from './query-cache.js';
 import { DEFAULT_GRAPH_FILTERS, GraphPageQuery, GraphPageResult, isTrackingUrl, matchesGraphFilters, sessionMetadata } from '../../lib/graph/query.js';
-import { localDayRange, TREE_DAY_LIMIT, type TreeDay } from '../../lib/graph/tree-day.js';
+import { localDayRange, TREE_DAY_LIMIT, type TreeDay, type TreeNodeDetails } from '../../lib/graph/tree-day.js';
 import { OCEAN_DAY_LIMIT, type OceanDay, type OceanDayNode } from '../../lib/graph/ocean-day.js';
 import { WATERFALL_TIMELINE_LIMIT, type WaterfallTimeline } from '../../lib/graph/waterfall.js';
 import type { SessionStatistics, BrowsingSession } from '../../types/session-types.js';
@@ -330,17 +330,31 @@ export class NavigationStorage {
     });
   }
 
-  public async getTreeNodes(ids: string[]): Promise<NavNode[]> {
+  public async getTreeNodes(ids: string[]): Promise<TreeNodeDetails[]> {
     await this.ensureInitialized();
-    return this.db.readTransaction<NavNode[]>(['nodes'], (tx, done) => {
-      const rows: NavNode[] = [];
+    // 同一批详情每个会话只读一次，结束时间只用于展示，不回写标签关闭状态。
+    const sessions = new Map<string, IDBRequest<BrowsingSession | undefined>>();
+    const nodes = await this.db.readTransaction<TreeNodeDetails[]>(['nodes', 'sessions'], (tx, done) => {
+      const rows: TreeNodeDetails[] = [];
       const store = tx.objectStore('nodes');
       done(rows);
       for (const id of ids) {
         const request = store.get(id);
-        request.onsuccess = () => { if (request.result) rows.push(request.result); };
+        request.onsuccess = () => {
+          const node: NavNode | undefined = request.result;
+          if (!node) return;
+          rows.push(node);
+          if (!node.isClosed && node.sessionId && !sessions.has(node.sessionId)) {
+            sessions.set(node.sessionId, tx.objectStore('sessions').get(node.sessionId));
+          }
+        };
       }
     });
+    for (const node of nodes) {
+      const endTime = sessions.get(node.sessionId)?.result?.endTime;
+      if (!node.isClosed && endTime !== undefined) node.sessionEndTime = endTime;
+    }
+    return nodes;
   }
 
   public async countSessionNodes(sessionId: string): Promise<number> {
