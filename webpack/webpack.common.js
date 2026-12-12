@@ -1,7 +1,5 @@
 const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
-const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const I18nPlugin = require('./plugins/i18n-plugin');
 
 module.exports = {
@@ -44,9 +42,6 @@ module.exports = {
     },
   },
   plugins: [
-    new CleanWebpackPlugin({
-      cleanStaleWebpackAssets: false, // 防止删除复制的文件
-    }),
     // 本地化处理插件
     new I18nPlugin({
       // 中文源码的提取目录；与 manifest 的英文 fallback 分开。
@@ -70,13 +65,10 @@ module.exports = {
         { from: "README.md",  to: "README.md" },
         { from: "LICENSE",    to: "./" },
 
-        // 保留原有 content/options 静态文件复制
-        { 
-          from: 'src/content/*.html', 
-          to: 'content/[name][ext]',
-          noErrorOnMissing: true,
-          globOptions: { ignore: ['**/index.html'] }
-        },
+        // 四个入口页已直接引用各自的脚本和样式。
+        ...['content', 'options', 'ocean', 'whats-new'].map(page => ({
+          from: `src/${page}/index.html`, to: `${page}/index.html`
+        })),
         { from: 'src/content/*.js',       to: 'content/[name][ext]',  noErrorOnMissing: true },
         { from: 'src/content/styles',     to: 'content/styles',       noErrorOnMissing: true },
         { from: 'src/ocean/ocean.css',    to: 'ocean/ocean.css' },
@@ -87,36 +79,6 @@ module.exports = {
         { from: 'node_modules/tldts/LICENSE', to: 'ocean/tldts.LICENSE.txt' },
         { from: 'src/options/styles',     to: 'options/styles',       noErrorOnMissing: true },
       ]
-    }),
-    // 生成选项页面HTML
-    new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, '..', 'src', 'options', 'index.html'),
-      filename: 'options/index.html',
-      chunks: ['options'],
-      cache: false,
-      inject: false, // 如果HTML中已手动引入JS，设为false避免重复注入
-    }),
-    // 如果有扩展弹出页面HTML，也需要处理
-    new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, '..', 'src', 'content', 'index.html'),
-      filename: 'content/index.html',
-      chunks: ['content'],
-      cache: false,
-      inject: false, // 如果HTML中已手动引入JS，设为false避免重复注入
-    }),
-    new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, '..', 'src', 'ocean', 'index.html'),
-      filename: 'ocean/index.html',
-      chunks: ['ocean'],
-      cache: false,
-      inject: false,
-    }),
-    new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, '..', 'src', 'whats-new', 'index.html'),
-      filename: 'whats-new/index.html',
-      chunks: ['whats-new'],
-      cache: false,
-      inject: false,
     }),
   ],
   output: {
