@@ -4,7 +4,7 @@
     "build:dev": "webpack --config webpack/webpack.dev.js",
     "dev": "webpack --config webpack/webpack.dev.js --watch",
     "clean": "rm -rf dist",
-    "package": "npm run build && cd dist && zip -r ../../navigraph.zip *",
+    "package": "npm run build && sh scripts/package.sh",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
