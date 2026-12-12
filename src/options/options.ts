@@ -1,10 +1,10 @@
 import { Logger } from '../lib/utils/logger.js';
-import { _, _Error, I18n } from '../lib/utils/i18n.js';
+import { _, I18n } from '../lib/utils/i18n.js';
 import { NavigraphSettings } from '../lib/settings/types.js';
 import type { ViewType } from '../lib/settings/types.js';
 import { DEFAULT_SETTINGS, OCEAN_AUTHOR_STORAGE_KEY } from '../lib/settings/constants.js';
 import { getSettingsService } from '../lib/settings/service.js';
-import { sendMessage, sendToBackground } from '../lib/messaging/index.js';
+import { sendToBackground } from '../lib/messaging/index.js';
 import { includesWhatsNew } from '../lib/whats-new.js';
 
 const logger = new Logger('OptionsPage');
@@ -18,11 +18,17 @@ window.addEventListener('storage', event => {
   }
 });
 
-// 当前设置引用
-let currentSettings: NavigraphSettings = { ...DEFAULT_SETTINGS };
-let maxNodesEdited = false;
+// 仅暂存需点击保存的设置，主题和语言即时写入。
+let draft: Partial<NavigraphSettings> = {};
 function effectiveMaxNodes(value: number): number {
   return Math.max(1, Math.min(500, Math.floor(Number.isFinite(value) ? value : DEFAULT_SETTINGS.maxNodes)));
+}
+
+// 保存和重置成功后会清空草稿，写入期间不接受新编辑。
+function setSettingsDisabled(disabled: boolean): void {
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(
+    'main input, main select, #save-btn, #reset-btn'
+  ).forEach(control => { control.disabled = disabled; });
 }
 
 document.addEventListener('DOMContentLoaded', async function(): Promise<void> {
@@ -43,30 +49,27 @@ document.addEventListener('DOMContentLoaded', async function(): Promise<void> {
 
   // 初始化UI
   setupTabs();
-  setupEventListeners();
+  document.getElementById('clear-data-btn')!.addEventListener('click', clearAllData);
+  document.getElementById('help-btn')!.addEventListener('click', openHelp);
 
   try {
-    // 确保设置服务初始化完成
     await settingsService.initialize();
-
-    // 加载设置
-    await loadSettings();
     oceanAuthor.value = localStorage.getItem(OCEAN_AUTHOR_STORAGE_KEY) ?? '';
-    logger.log(_('options_settings_loaded_success', '配置加载成功: {0}'), currentSettings);
+    logger.log(_('options_settings_loaded_success', '配置加载成功: {0}'), settingsService.getSettings());
 
-    // 应用主题到选项页面
-    applyThemeToOptionsPage();
-
-    // 添加设置变更监听器
+    // 监听器注册时会立即返回初始设置。后续同步只覆盖未编辑的字段。
     settingsService.addChangeListener(settings => {
       logger.log(_('options_settings_change_detected', '检测到设置变更: {0}'), settings);
-      currentSettings = { ...settings };
-      applySettingsToUI();
-      applyThemeToOptionsPage();
+      applySettingsToUI({ ...settings, ...draft });
+      applyThemeToOptionsPage(settings.theme);
     });
+    setupEventListeners();
+    setSettingsDisabled(false);
   } catch (error) {
     logger.error(_('options_page_init_failed', '初始化选项页面失败: {0}'), error);
-    showNotification(_('options_load_failed', '加载设置失败，请重试'), 'error');
+    const notice = document.getElementById('settings-load-error')!;
+    notice.hidden = false;
+    notice.querySelector('button')!.onclick = () => location.reload();
   }
 });
 
@@ -119,7 +122,8 @@ function setupEventListeners(): void {
   const viewSelect = document.getElementById('default-view') as HTMLSelectElement;
   if (viewSelect) {
     viewSelect.addEventListener('change', () => {
-      updateViewPreview(viewSelect.value as ViewType);
+      draft.defaultView = viewSelect.value as ViewType;
+      updateViewPreview(draft.defaultView);
     });
   }
 
@@ -145,6 +149,7 @@ function setupEventListeners(): void {
   const sessionModeSelect = document.getElementById('session-mode') as HTMLSelectElement;
   if (sessionModeSelect) {
     sessionModeSelect.addEventListener('change', () => {
+      draft.sessionMode = sessionModeSelect.value as NavigraphSettings['sessionMode'];
       // 根据会话模式更新高级设置可见性
       const advancedSettings = document.getElementById('advanced-session-settings');
       if (advancedSettings) {
@@ -159,16 +164,24 @@ function setupEventListeners(): void {
   if (idleTimeoutInput) {
     idleTimeoutInput.addEventListener('input', () => {
       // 确保值在有效范围内 (0-24小时)
-      const value = parseInt(idleTimeoutInput.value);
+      const value = idleTimeoutInput.valueAsNumber;
       if (isNaN(value) || value < 0) {
         idleTimeoutInput.value = '0'; // 0 禁用空闲结束
       } else if (value > 24) {
         idleTimeoutInput.value = '24'; // 最大24小时
       }
+      draft.idleTimeout = idleTimeoutInput.valueAsNumber;
     });
   }
 
-  document.getElementById('max-nodes')?.addEventListener('input', () => { maxNodesEdited = true; });
+  const retention = document.querySelector<HTMLSelectElement>('#data-retention')!;
+  retention.addEventListener('change', () => { draft.dataRetention = Number(retention.value); });
+  const limit = document.querySelector<HTMLInputElement>('#max-nodes')!;
+  limit.addEventListener('input', () => { draft.maxNodes = effectiveMaxNodes(limit.valueAsNumber); });
+  const animation = document.querySelector<HTMLInputElement>('#animation-enabled')!;
+  animation.addEventListener('change', () => { draft.animationEnabled = animation.checked; });
+  const labels = document.querySelector<HTMLInputElement>('#show-labels')!;
+  labels.addEventListener('change', () => { draft.showLabels = labels.checked; });
 
   // 保存按钮
   const saveBtn = document.getElementById('save-btn');
@@ -180,18 +193,6 @@ function setupEventListeners(): void {
   const resetBtn = document.getElementById('reset-btn');
   if (resetBtn) {
     resetBtn.addEventListener('click', resetSettings);
-  }
-
-  // 清除数据按钮
-  const clearDataBtn = document.getElementById('clear-data-btn');
-  if (clearDataBtn) {
-    clearDataBtn.addEventListener('click', clearAllData);
-  }
-
-  // 帮助按钮
-  const helpBtn = document.getElementById('help-btn');
-  if (helpBtn) {
-    helpBtn.addEventListener('click', openHelp);
   }
 }
 
@@ -277,9 +278,7 @@ async function findAppropriateReadmeFile(language: string): Promise<string> {
 /**
  * 应用主题到选项页面
  */
-function applyThemeToOptionsPage(theme?: 'light' | 'dark' | 'system'): void {
-  const currentTheme = theme || currentSettings.theme || 'system';
-
+function applyThemeToOptionsPage(currentTheme: NavigraphSettings['theme']): void {
   let appliedTheme: 'light' | 'dark';
 
   if (currentTheme === 'system') {
@@ -382,27 +381,9 @@ function updateViewPreview(view: ViewType): void {
 }
 
 /**
- * 加载设置
- */
-async function loadSettings(): Promise<void> {
-  try {
-    // 从设置服务加载
-    currentSettings = await settingsService.getSettings();
-
-    // 应用设置到UI
-    applySettingsToUI();
-
-    logger.log(_('options_settings_loaded', '设置已加载 {0}'), currentSettings);
-  } catch (error) {
-    logger.error(_('options_settings_load_error', '加载设置时出错: {0}'), error);
-    showNotification(_('options_load_failed', '加载设置失败，请重试'), 'error');
-  }
-}
-
-/**
  * 将设置应用到UI
  */
-function applySettingsToUI(): void {
+function applySettingsToUI(currentSettings: NavigraphSettings): void {
   // 主题
   const themeSelect = document.getElementById('theme') as HTMLSelectElement;
   if (themeSelect) {
@@ -438,7 +419,6 @@ function applySettingsToUI(): void {
   if (labels) labels.checked = currentSettings.showLabels ?? DEFAULT_SETTINGS.showLabels;
   const limit = document.getElementById('max-nodes') as HTMLInputElement;
   if (limit) limit.value = String(effectiveMaxNodes(currentSettings.maxNodes));
-  maxNodesEdited = false;
 
   // 会话模式
   const sessionModeSelect = document.getElementById('session-mode') as HTMLSelectElement;
@@ -466,41 +446,9 @@ function applySettingsToUI(): void {
   }
 }
 
-/**
- * 从UI收集设置
- */
-function collectSettingsFromUI(): NavigraphSettings {
-  // 主题
-  const theme = (document.getElementById('theme') as HTMLSelectElement)?.value as 'light' | 'dark' | 'system' || 'system';
-
-  const defaultView = (document.getElementById('default-view') as HTMLSelectElement)?.value as ViewType || DEFAULT_SETTINGS.defaultView;
-
-  // 会话模式 - 限制为 'daily' 或 'manual'
-  const sessionMode = (document.getElementById('session-mode') as HTMLSelectElement)?.value as 'daily' | 'manual' || 'daily';
-
-  // 数据保留
-  const dataRetentionStr = (document.getElementById('data-retention') as HTMLSelectElement)?.value || '30';
-  const dataRetention = parseInt(dataRetentionStr) as 7 | 14 | 30 | 90 | 180 | 365 | 0;
-
-  // 空闲超时 - 输入为小时，存储为小时，内部处理再转分钟
-  const idleTimeoutInput = document.getElementById('idle-timeout') as HTMLInputElement;
-  const idleTimeout = idleTimeoutInput ?
-    Math.max(0, Math.min(24, Number.isFinite(parseFloat(idleTimeoutInput.value)) ? parseFloat(idleTimeoutInput.value) : 6)) :
-    currentSettings.idleTimeout ?? 6;
-
-  return {
-    theme,
-    defaultView,
-    forcedLocale: (document.getElementById('force-language') as HTMLSelectElement)?.value || 'system',
-    sessionMode,
-    dataRetention,
-    idleTimeout, // 添加空闲超时设置
-    // Preserve legacy stored limits on unrelated saves; the graph already caps their effective page size.
-    maxNodes: maxNodesEdited ? effectiveMaxNodes((document.getElementById('max-nodes') as HTMLInputElement).valueAsNumber) : currentSettings.maxNodes,
-    trackAnonymous: currentSettings.trackAnonymous ?? false,
-    animationEnabled: (document.getElementById('animation-enabled') as HTMLInputElement)?.checked ?? currentSettings.animationEnabled,
-    showLabels: (document.getElementById('show-labels') as HTMLInputElement)?.checked ?? currentSettings.showLabels
-  };
+function retentionWarning(previous: number, next: number | undefined): string {
+  if (!next || (previous !== 0 && next >= previous)) return '';
+  return _('options_confirm_retention', '改为保留 {0} 天后，更早的浏览记录将立即删除，且无法恢复。', String(next));
 }
 
 /**
@@ -508,27 +456,28 @@ function collectSettingsFromUI(): NavigraphSettings {
  */
 async function saveSettings(): Promise<void> {
   try {
-    // 从UI收集设置
-    const newSettings = collectSettingsFromUI();
-
-    // 保存现有设置的副本用于比较
-    const oldSettings = { ...currentSettings };
+    const oldSettings = settingsService.getSettings();
+    const warning = retentionWarning(oldSettings.dataRetention, draft.dataRetention);
+    if (warning && !confirm(warning)) return;
     const author = oceanAuthor.value.trim();
     const authorChanged = author !== (localStorage.getItem(OCEAN_AUTHOR_STORAGE_KEY) ?? '');
 
     // 使用设置服务保存
-    await settingsService.updateSettings(newSettings);
+    if (Object.keys(draft).length) {
+      setSettingsDisabled(true);
+      await settingsService.updateSettings(draft);
+      draft = {};
+    }
     if (authorChanged) localStorage.setItem(OCEAN_AUTHOR_STORAGE_KEY, author);
     oceanAuthor.value = author;
 
-    // 更新当前设置引用
-    currentSettings = { ...newSettings };
-
     // 检查设置变更并显示综合通知
-    showSettingsSavedNotification(oldSettings, newSettings, authorChanged);
+    showSettingsSavedNotification(oldSettings, settingsService.getSettings(), authorChanged);
   } catch (error) {
     logger.error(_('options_save_error', '保存设置时出错'), error);
     showNotification(_('options_save_failed', '保存设置失败'), 'error', 3000);
+  } finally {
+    setSettingsDisabled(false);
   }
 }
 /**
@@ -547,7 +496,6 @@ function showSettingsSavedNotification(oldSettings: NavigraphSettings, newSettin
   // 检查设置变更类型
   const affectsBackground =
     oldSettings.sessionMode !== newSettings.sessionMode ||
-    oldSettings.dataRetention !== newSettings.dataRetention ||
     oldSettings.idleTimeout !== newSettings.idleTimeout;
 
   // Theme is applied when a graph page initializes; display settings update live.
@@ -626,21 +574,23 @@ function showSettingsSavedNotification(oldSettings: NavigraphSettings, newSettin
  */
 async function resetSettings(): Promise<void> {
   try {
-    if (confirm(_('options_confirm_reset', '确定要恢复所有默认设置吗？'))) {
-      // 保存现有设置的副本用于比较
-      const oldSettings = { ...currentSettings };
+    const oldSettings = settingsService.getSettings();
+    const warning = retentionWarning(oldSettings.dataRetention, DEFAULT_SETTINGS.dataRetention);
+    const question = _('options_confirm_reset', '确定要恢复所有默认设置吗？');
+    if (confirm(warning ? `${question}\n\n${warning}` : question)) {
       const authorChanged = Boolean(localStorage.getItem(OCEAN_AUTHOR_STORAGE_KEY));
 
       // 使用设置服务重置
+      setSettingsDisabled(true);
       await settingsService.resetSettings();
       localStorage.removeItem(OCEAN_AUTHOR_STORAGE_KEY);
       oceanAuthor.value = '';
 
-      // 更新当前设置引用
-      currentSettings = settingsService.getSettings();
+      draft = {};
+      const currentSettings = settingsService.getSettings();
 
       // 重新应用到UI
-      applySettingsToUI();
+      applySettingsToUI(currentSettings);
 
       // 显示综合重置通知
       showSettingsSavedNotification(oldSettings, currentSettings, authorChanged);
@@ -648,6 +598,8 @@ async function resetSettings(): Promise<void> {
   } catch (error) {
     logger.error(_('options_reset_error', '重置设置时出错'), error);
     showNotification(_('options_reset_failed', '重置设置失败'), 'error');
+  } finally {
+    setSettingsDisabled(false);
   }
 }
 

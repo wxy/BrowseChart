@@ -4395,6 +4395,10 @@
     "message": "확장 프로그램을 다시 로드하는 데 실패했습니다. 수동으로 새로 고침하세요.",
     "description": "扩展重载失败通知"
   },
+  "options_confirm_retention": {
+    "message": "보관 기간을 {0}일로 줄이면 더 오래된 방문 기록은 즉시 삭제되며 복구할 수 없습니다.",
+    "description": "缩短保留期时提示清除旧记录，{0} 为天数"
+  },
   "options_confirm_reset": {
     "message": "모든 기본 설정을 복원하시겠습니까?",
     "description": "重置设置确认对话框"
@@ -4442,14 +4446,6 @@
   "options_page_init_failed": {
     "message": "옵션 페이지를 초기화하지 못했습니다: {0}",
     "description": "选项页初始化失败错误"
-  },
-  "options_settings_loaded": {
-    "message": "설정 로드됨 {0}",
-    "description": "设置加载完成日志"
-  },
-  "options_settings_load_error": {
-    "message": "설정 로드 중 오류 발생: {0}",
-    "description": "加载设置错误"
   },
   "options_extension_reload_failed": {
     "message": "확장 프로그램을 다시 로드하는 데 실패했습니다: {0}",

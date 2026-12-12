@@ -345,6 +345,16 @@ footer {
 
 #whats-new-link { text-align: center; text-decoration: none; }
 
+#settings-load-error {
+  margin-bottom: 12px;
+  color: var(--danger-color);
+}
+
+main :disabled, .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 .btn {
   padding: 10px 20px;
   border-radius: 6px;

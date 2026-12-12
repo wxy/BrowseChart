@@ -4395,6 +4395,10 @@
     "message": "Reloading extension failed, please refresh manually",
     "description": "扩展重载失败通知"
   },
+  "options_confirm_retention": {
+    "message": "Shortening retention to {0} days immediately and permanently deletes older browsing history.",
+    "description": "缩短保留期时提示清除旧记录，{0} 为天数"
+  },
   "options_confirm_reset": {
     "message": "Are you sure you want to restore all default settings?",
     "description": "重置设置确认对话框"
@@ -4442,14 +4446,6 @@
   "options_page_init_failed": {
     "message": "Failed to initialize options page: {0}",
     "description": "选项页初始化失败错误"
-  },
-  "options_settings_loaded": {
-    "message": "Settings loaded {0}",
-    "description": "设置加载完成日志"
-  },
-  "options_settings_load_error": {
-    "message": "Error loading settings: {0}",
-    "description": "加载设置错误"
   },
   "options_extension_reload_failed": {
     "message": "Failed to reload extension: {0}",

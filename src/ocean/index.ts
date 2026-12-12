@@ -88,11 +88,7 @@ async function initialize(): Promise<void> {
   wind.alt = _('ocean_surface_direction', '海面移动方向');
   wind.style.rotate = `${Math.atan2(surfaceVelocityY, surfaceVelocityX) - WIND_ART_ANGLE}rad`;
   wind.hidden = false;
-  const art = await loadOceanArt().catch(error => {
-    console.error('Unable to load sea chart artwork', error);
-    status.textContent = _('content_init_failed', '初始化失败').replace(/[:：]\s*$/, '');
-  });
-  if (!art) return;
+  const art = await loadOceanArt();
   const chart = new OceanChart(
     map,
     document.getElementById('ocean-islands')!,
@@ -573,4 +569,17 @@ async function initialize(): Promise<void> {
   await load(initialDay);
 }
 
-void initialize();
+void initialize().catch(error => {
+  console.error('Unable to initialize the sea chart', error);
+  const status = document.getElementById('ocean-status')!;
+  status.hidden = false;
+  status.removeAttribute('data-i18n');
+  status.textContent = getSettingsService().isInitialized()
+    ? _('content_init_failed', '初始化失败').replace(/[:：]\s*$/, '')
+    : _('options_load_failed', '加载设置失败，请重试');
+  const reload = document.createElement('button');
+  reload.className = 'graph-button';
+  reload.textContent = _('options_reload_now', '立即重载');
+  reload.onclick = () => location.reload();
+  status.append(' ', reload);
+});

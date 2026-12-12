@@ -4395,6 +4395,10 @@
     "message": "Не удалось перезагрузить расширение, пожалуйста, обновите вручную.",
     "description": "扩展重载失败通知"
   },
+  "options_confirm_retention": {
+    "message": "Если сократить срок хранения до {0} дн., более ранние записи будут немедленно удалены без возможности восстановления.",
+    "description": "缩短保留期时提示清除旧记录，{0} 为天数"
+  },
   "options_confirm_reset": {
     "message": "Вы уверены, что хотите восстановить все настройки по умолчанию?",
     "description": "重置设置确认对话框"
@@ -4442,14 +4446,6 @@
   "options_page_init_failed": {
     "message": "Не удалось инициализировать страницу параметров: {0}",
     "description": "选项页初始化失败错误"
-  },
-  "options_settings_loaded": {
-    "message": "Настройки загружены {0}",
-    "description": "设置加载完成日志"
-  },
-  "options_settings_load_error": {
-    "message": "Ошибка загрузки настроек: {0}",
-    "description": "加载设置错误"
   },
   "options_extension_reload_failed": {
     "message": "Не удалось перезагрузить расширение: {0}",

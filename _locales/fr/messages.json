@@ -4395,6 +4395,10 @@
     "message": "Le rechargement de l'extension a échoué, veuillez actualiser manuellement",
     "description": "扩展重载失败通知"
   },
+  "options_confirm_retention": {
+    "message": "Si vous réduisez la durée de conservation à {0} jours, les données de navigation plus anciennes seront immédiatement supprimées, sans possibilité de récupération.",
+    "description": "缩短保留期时提示清除旧记录，{0} 为天数"
+  },
   "options_confirm_reset": {
     "message": "Êtes-vous sûr de vouloir restaurer tous les paramètres par défaut ?",
     "description": "重置设置确认对话框"
@@ -4442,14 +4446,6 @@
   "options_page_init_failed": {
     "message": "Échec de l'initialisation de la page d'options : {0}",
     "description": "选项页初始化失败错误"
-  },
-  "options_settings_loaded": {
-    "message": "Paramètres chargés {0}",
-    "description": "设置加载完成日志"
-  },
-  "options_settings_load_error": {
-    "message": "Erreur lors du chargement des paramètres : {0}",
-    "description": "加载设置错误"
   },
   "options_extension_reload_failed": {
     "message": "Échec du rechargement de l'extension : {0}",

@@ -4395,6 +4395,10 @@
     "message": "重载扩展失败，请手动刷新",
     "description": "扩展重载失败通知"
   },
+  "options_confirm_retention": {
+    "message": "改为保留 {0} 天后，更早的浏览记录将立即删除，且无法恢复。",
+    "description": "缩短保留期时提示清除旧记录，{0} 为天数"
+  },
   "options_confirm_reset": {
     "message": "确定要恢复所有默认设置吗？",
     "description": "重置设置确认对话框"
@@ -4442,14 +4446,6 @@
   "options_page_init_failed": {
     "message": "初始化选项页面失败: {0}",
     "description": "选项页初始化失败错误"
-  },
-  "options_settings_loaded": {
-    "message": "设置已加载 {0}",
-    "description": "设置加载完成日志"
-  },
-  "options_settings_load_error": {
-    "message": "加载设置时出错: {0}",
-    "description": "加载设置错误"
   },
   "options_extension_reload_failed": {
     "message": "重载扩展失败: {0}",
