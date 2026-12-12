@@ -14,6 +14,11 @@
       <p data-i18n="options_header_subtitle">自定义浏览历史可视化体验</p>
     </header>
 
+    <div id="settings-load-error" role="alert" hidden>
+      <span data-i18n="options_load_failed">加载设置失败，请重试</span>
+      <button type="button" class="btn secondary" data-i18n="options_reload_now">立即重载</button>
+    </div>
+
     <div class="tabs">
       <button class="tab-button active" data-tab="basic-settings" data-i18n="options_tab_basic_settings">基本设置</button>
       <button class="tab-button" data-tab="session-settings" data-i18n="options_tab_session_settings">会话管理</button>
@@ -31,7 +36,7 @@
           <div class="card-body">
             <div class="setting-group">
               <label for="theme" data-i18n="options_label_theme_mode">主题模式：</label>
-              <select id="theme">
+              <select id="theme" disabled>
                 <option value="light" data-i18n="options_option_light">明亮模式</option>
                 <option value="dark" data-i18n="options_option_dark">暗黑模式</option>
                 <option value="system" data-i18n="options_option_system">跟随系统</option>
@@ -39,7 +44,7 @@
             </div>
             <div class="setting-group">
               <label for="default-view" data-i18n="options_label_default_view">默认视图：</label>
-              <select id="default-view">
+              <select id="default-view" disabled>
                 <option value="tree" data-i18n="options_option_tree">树形图</option>
                 <option value="waterfall" data-i18n="options_option_waterfall">瀑布图</option>
                 <option value="ocean" data-i18n="ocean_view">航海图</option>
@@ -49,12 +54,12 @@
             </div>
             <div class="setting-group">
               <label for="ocean-chart-author" data-i18n="options_ocean_author">航海图署名</label>
-              <input id="ocean-chart-author" name="ocean-chart-author" type="text" maxlength="24" autocomplete="off" aria-describedby="ocean-author-help">
+              <input id="ocean-chart-author" name="ocean-chart-author" type="text" maxlength="24" autocomplete="off" aria-describedby="ocean-author-help" disabled>
               <div id="ocean-author-help" class="description" data-i18n="options_ocean_author_help">署名保存在此浏览器中，并随航海图图片显示。留空时显示「我的航海轨迹」。</div>
             </div>
             <div class="setting-group">
               <label for="force-language" data-i18n="options_label_force_language">强制使用语言：</label>
-              <select id="force-language">
+              <select id="force-language" disabled>
                 <option value="system" data-i18n="options_option_follow_system">跟随系统</option>
                 <option value="en">English</option>
                 <option value="de">Deutsch</option>
@@ -81,7 +86,7 @@
           <div class="card-body">
             <div class="setting-group">
               <label for="session-mode" data-i18n="options_label_session_mode">会话模式：</label>
-              <select id="session-mode">
+              <select id="session-mode" disabled>
                 <option value="daily" data-i18n="options_option_daily">工作日模式 (推荐)</option>
                 <option value="manual" data-i18n="options_option_manual">手动模式</option>
               </select>
@@ -103,6 +108,7 @@
                   <input
                     type="number"
                     id="idle-timeout"
+                    disabled
                     min="0"
                     max="24"
                     step="1"
@@ -125,7 +131,7 @@
           <div class="card-body">
             <div class="setting-group">
               <label for="data-retention" data-i18n="options_label_data_retention">保留浏览历史数据：</label>
-              <select id="data-retention">
+              <select id="data-retention" disabled>
                 <option value="7" data-i18n="options_option_7">7天</option>
                 <option value="14" data-i18n="options_option_14">14天</option>
                 <option value="30" data-i18n="options_option_30">30天</option>
@@ -159,16 +165,16 @@
           </div>
           <div class="card-body">
             <div class="setting-group">
-              <label><input id="animation-enabled" type="checkbox"> <span data-i18n="options_label_graph_animation">图表动画</span></label>
+              <label><input id="animation-enabled" type="checkbox" disabled> <span data-i18n="options_label_graph_animation">图表动画</span></label>
               <div class="description" data-i18n="options_desc_graph_animation">开启节点过渡与空态动画；关闭仍可正常操作图表。</div>
             </div>
             <div class="setting-group">
-              <label><input id="show-labels" type="checkbox"> <span data-i18n="options_label_node_labels">显示节点标题</span></label>
+              <label><input id="show-labels" type="checkbox" disabled> <span data-i18n="options_label_node_labels">显示节点标题</span></label>
               <div class="description" data-i18n="options_desc_node_labels">隐藏标题时，刻度、徽标与节点详情仍可使用。</div>
             </div>
             <div class="setting-group">
               <label for="max-nodes" data-i18n="options_label_nodes_per_page">瀑布图抽屉每页节点数</label>
-              <input id="max-nodes" type="number" min="1" max="500" step="1">
+              <input id="max-nodes" type="number" min="1" max="500" step="1" disabled>
               <div class="description" data-i18n="options_desc_nodes_per_page">设置展开分组后每页显示的节点数。范围 1–500，默认 100。</div>
             </div>
           </div>
@@ -177,8 +183,8 @@
     </main>
 
     <footer>
-      <button id="save-btn" class="btn primary" data-i18n="options_btn_save">保存设置</button>
-      <button id="reset-btn" class="btn secondary" data-i18n="options_btn_reset">恢复默认值</button>
+      <button id="save-btn" class="btn primary" data-i18n="options_btn_save" disabled>保存设置</button>
+      <button id="reset-btn" class="btn secondary" data-i18n="options_btn_reset" disabled>恢复默认值</button>
       <button id="help-btn" class="btn help" data-i18n="options_btn_help">帮助</button>
       <a id="whats-new-link" class="btn secondary" href="../whats-new/index.html" target="_blank" rel="noopener" data-i18n="whats_new_history" hidden>更新记录</a>
     </footer>

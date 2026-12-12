@@ -4395,6 +4395,10 @@
     "message": "拡張機能の再読み込みに失敗しました。手動で更新してください。",
     "description": "扩展重载失败通知"
   },
+  "options_confirm_retention": {
+    "message": "保存期間を {0} 日に短縮すると、それより古い閲覧履歴はすぐに削除され、復元できなくなります。",
+    "description": "缩短保留期时提示清除旧记录，{0} 为天数"
+  },
   "options_confirm_reset": {
     "message": "すべてのデフォルト設定を復元してもよろしいですか?",
     "description": "重置设置确认对话框"
@@ -4442,14 +4446,6 @@
   "options_page_init_failed": {
     "message": "オプション ページの初期化に失敗しました: {0}",
     "description": "选项页初始化失败错误"
-  },
-  "options_settings_loaded": {
-    "message": "設定が読み込まれました {0}",
-    "description": "设置加载完成日志"
-  },
-  "options_settings_load_error": {
-    "message": "設定の読み込み中にエラーが発生しました: {0}",
-    "description": "加载设置错误"
   },
   "options_extension_reload_failed": {
     "message": "拡張機能の再読み込みに失敗しました: {0}",
