@@ -1,11 +1,5 @@
 * { box-sizing: border-box; }
 
-@font-face {
-  font-family: 'UnifrakturMaguntia';
-  src: url('fonts/UnifrakturMaguntia-Book.ttf') format('truetype');
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
   color: #f2ecdc;

@@ -1,6 +1,3 @@
-const FONT = '29px UnifrakturMaguntia, Georgia, serif';
-export const nameplateFont = '29px UnifrakturMaguntia';
-
 const frame = new Path2D('M 15 25 H 92 C 116 25 132 16 144 6 C 156 16 172 25 196 25 H 273 L 281 33 V 89 L 273 97 H 15 L 7 89 V 33 Z');
 
 export function paintNameplate(canvas: HTMLCanvasElement, title: string, date: string): void {
@@ -49,8 +46,8 @@ export function paintNameplate(canvas: HTMLCanvasElement, title: string, date: s
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffe4ab';
-  ctx.font = FONT;
-  ctx.fillText('BrowseChart', 144, 39);
+  ctx.font = '25px Georgia, serif';
+  ctx.fillText('BrowseChart', 144, 40);
   ctx.fillStyle = '#f9ebd0';
   ctx.font = '600 13px Georgia, "Songti SC", serif';
   ctx.fillText(title, 144, 69, 246);
