@@ -5531,7 +5531,25 @@
     "message": "Update history"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · Important update available"
+    "message": "Navigraph is now BrowseChart · See stability fixes"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph is now BrowseChart"
+  },
+  "whats_new_continuity": {
+    "message": "We changed our name in 2.0.1. It’s the same extension, and your browsing history and settings stay in place."
+  },
+  "whats_new_stability": {
+    "message": "Stability fixes"
+  },
+  "whats_new_history_fix": {
+    "message": "Fixed issues that could bring back cleared entries or count the same visit twice."
+  },
+  "whats_new_settings_fix": {
+    "message": "Switching themes or languages now keeps your unsaved settings."
+  },
+  "whats_new_calendar_fix": {
+    "message": "Find a session that spans midnight on either day in the calendar."
   },
   "whats_new_ocean_intro": {
     "message": "Turn your browsing history into a sea chart. Each website is an island, each tab a ship."

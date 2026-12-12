@@ -5526,13 +5526,31 @@
     "description": "Ships moving at the same replay time"
   },
   "whats_new_title": {
-    "message": "새로운 기능"
+    "message": "업데이트 내용"
   },
   "whats_new_history": {
     "message": "업데이트 기록"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · 중요 업데이트"
+    "message": "Navigraph의 새 이름은 BrowseChart입니다 · 안정성 개선 내용 보기"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph의 새 이름은 BrowseChart입니다"
+  },
+  "whats_new_continuity": {
+    "message": "2.0.1 버전부터 이름이 바뀌었습니다. 기존과 같은 확장 프로그램으로, 방문 기록과 설정을 옮길 필요가 없습니다."
+  },
+  "whats_new_stability": {
+    "message": "안정성 개선"
+  },
+  "whats_new_history_fix": {
+    "message": "삭제한 기록이 다시 나타나거나 방문 횟수가 중복 집계되던 문제를 해결했습니다."
+  },
+  "whats_new_settings_fix": {
+    "message": "테마나 언어를 바꿔도 저장하지 않은 설정이 유지됩니다."
+  },
+  "whats_new_calendar_fix": {
+    "message": "자정을 넘긴 세션은 달력에서 두 날짜 중 어느 쪽을 선택해도 찾을 수 있습니다."
   },
   "whats_new_ocean_intro": {
     "message": "브라우징 기록이 항해 지도가 됩니다. 각 웹사이트는 섬, 각 탭은 배가 됩니다."

@@ -1,6 +1,7 @@
 export const WHATS_NEW_PAGE = 'whats-new/index.html';
 export const WHATS_NEW_POPUP = `${WHATS_NEW_PAGE}?popup=1`;
-export const WHATS_NEW_VERSION = '2.0.0';
+// 仅在发布新公告时更新，避免后续补丁重复提醒。
+export const WHATS_NEW_VERSION = '2.0.2';
 
 export function includesWhatsNew(version: string): boolean {
   const installed = version.split('.').map(Number);
