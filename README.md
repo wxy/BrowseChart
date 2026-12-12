@@ -39,3 +39,9 @@ BrowseChart: Visualize Your Browsing History（可视化浏览历史记录）
 - [Français](docs/README-fr.md)
 - [Русский](docs/README-ru.md)
 - [Deutsch](docs/README-de.md)
+
+### Packaging / 打包
+
+Run `npm ci` and `npm run package` with Node.js, `sh`, `zip` and `shasum` available. The versioned ZIP and SHA-256 checksum are written to `out/`.
+
+在具备 Node.js、`sh`、`zip` 和 `shasum` 的环境中依次运行 `npm ci` 和 `npm run package`。扩展包和 SHA-256 校验文件输出到 `out/`，文件名中的版本号取自构建后的清单。

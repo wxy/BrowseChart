@@ -61,7 +61,8 @@ module.exports = {
         // 3. 复制本地化文件夹
         { from: '_locales',    to: '_locales'    },
         // 4. 复制其他静态资源
-        { from: 'docs',        to: 'docs'        },
+        { from: 'docs/README-*.md', to: 'docs/[name][ext]' },
+        { from: 'THIRD-PARTY-NOTICES.txt', to: './' },
         { from: "README.md",  to: "README.md" },
         { from: "LICENSE",    to: "./" },
 
