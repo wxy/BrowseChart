@@ -1,7 +1,7 @@
 import type { Session, SessionDetails } from '../types/session.js';
 import type { SessionMetadata, GraphFilters } from '../../lib/graph/query.js';
 import type { WaterfallTimeline } from '../../lib/graph/waterfall.js';
-import { DEFAULT_GRAPH_FILTERS } from '../../lib/graph/query.js';
+import { DEFAULT_GRAPH_FILTERS, overlapsSession } from '../../lib/graph/query.js';
 import { replaceHistorySelection } from '../../lib/graph/location.js';
 import { localDayRange } from '../../lib/graph/tree-day.js';
 import { sendMessage } from '../messaging/content-message-service.js';
@@ -48,6 +48,7 @@ export class SessionServiceClient {
     if (this.pendingListRequest) return this.pendingListRequest;
     this.pendingListRequest = (async () => {
       const response = await sendMessage('getSessions', {
+        mode: 'calendar',
         options: { sortBy: 'startTime', sortOrder: 'desc' },
       });
       if (!response?.success) throw new Error(response?.error || 'Session list unavailable');
@@ -113,34 +114,38 @@ export class SessionServiceClient {
     }
     this.followsLatestSession = true;
     const selection = this.datedSelection;
-    let session: SessionMetadata | undefined;
-    if (selection) {
-      const [start, end] = localDayRange(selection.day);
-      const sessions = this.sessionList.filter(({ startTime, endTime, lastActivity }) =>
-        startTime < end && (endTime ?? lastActivity ?? startTime) >= start);
-      session = sessions.find(({ id }) => id === selection.sessionId)
-        ?? sessions.find(({ nodeCount }) => (nodeCount ?? 0) > 0)
-        ?? sessions[0];
-    } else {
-      const latestWithRecords = latest?.nodeCount
-        ? latest
-        : this.sessionList.find(({ nodeCount }) => (nodeCount ?? 0) > 0);
-      session = latestWithRecords ?? latest ?? this.sessionList[0];
-    }
+    const session = !selection && latest?.nodeCount
+      ? latest
+      : await this.findSession(selection?.day, selection?.sessionId);
+    if (generation !== this.generation) return this.currentSession;
     if (session) return this.loadSession(session.id);
     this.setCurrentSessionId(null); this.currentSession = null; this.timeline = null;
     for (const listener of this.sessionLoadListeners) listener(null);
     return null;
   }
-  async switchSession(sessionId: string): Promise<SessionDetails | null> {
+
+  async findSession(day?: number, preferredId?: string): Promise<SessionMetadata | undefined> {
+    const range = day === undefined ? undefined : localDayRange(day);
+    const candidates = range ? this.sessionList.filter(session => overlapsSession(session, range)) : this.sessionList;
+    const preferred = preferredId && candidates.find(({ id }) => id === preferredId);
+    if (preferred) return preferred;
+    const fallback = day === undefined ? this.latestSession ?? candidates[0] : candidates[0];
+    if (candidates.length < 2) return fallback;
+
+    const response = await sendMessage('getSessions', {
+      mode: 'firstWithRecords', date: day, options: { sortBy: 'startTime', sortOrder: 'desc' },
+    });
+    if (!response?.success) throw new Error(response?.error || 'Session list unavailable');
+    return response.sessions[0] ?? fallback;
+  }
+
+  async switchSession(sessionId: string, date?: number): Promise<SessionDetails | null> {
     this.followsLatestSession = false;
-    if (this.datedSelection) {
-      const session = this.sessionList.find(({ id }) => id === sessionId);
-      if (session) {
-        const [day] = localDayRange(session.startTime);
-        this.datedSelection = { day, sessionId };
-        replaceHistorySelection(day, sessionId);
-      }
+    const selected = date ?? (this.datedSelection && this.sessionList.find(s => s.id === sessionId)?.startTime);
+    if (selected !== undefined) {
+      const [day] = localDayRange(selected);
+      this.datedSelection = { day, sessionId };
+      replaceHistorySelection(day, sessionId);
     }
     return this.loadSession(sessionId);
   }

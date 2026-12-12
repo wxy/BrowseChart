@@ -20,10 +20,10 @@ export class GraphToolbar {
     const day = tree ? visualizer.treeDay : null;
     const session = tree ? undefined : visualizer.currentSession;
     const start = visualizer.graphDate;
+    const selectedDay = visualizer.selectedDay;
     const ocean = document.querySelector<HTMLAnchorElement>('#ocean-view');
     if (ocean) {
-      const oceanDate = visualizer.oceanDate;
-      const localDay = oceanDate === undefined ? undefined : localDayRange(oceanDate)[0];
+      const localDay = selectedDay === undefined ? undefined : localDayRange(selectedDay)[0];
       ocean.href = graphViewUrl('ocean', localDay, session?.id).href;
     }
 
@@ -57,7 +57,7 @@ export class GraphToolbar {
       if (dateLabel) dateLabel.textContent = _('content_session_date', '会话日期');
       if (duration) duration.textContent = '';
     }
-    if (today) today.hidden = start === undefined || new Date(start).toDateString() === new Date().toDateString();
+    if (today) today.hidden = selectedDay === undefined || new Date(selectedDay).toDateString() === new Date().toDateString();
 
     if (tree) {
       const zoom = document.getElementById('tree-zoom-value');

@@ -1,5 +1,6 @@
 import { Logger } from '../utils/logger.js';
 import { _, _Error } from '../utils/i18n.js';
+import { overlapsSession, sessionLastTime } from './query.js';
 import type { SessionSummary } from '../../types/session-types.js';
 
 const logger = new Logger('CalendarSessionSelector');
@@ -8,14 +9,14 @@ interface CalendarSelection {
   readonly byDay: boolean;
   readonly day: number | undefined;
   selectDay(day: number): void;
-  selectSession?(id: string): Promise<unknown>;
+  selectSession?(id: string, day: number): Promise<unknown>;
 }
 
 /**
  * 日历会话选择器
  * 轻量级月历形式的会话选择控件
  * 提供简洁的日历界面，以可视化方式显示会话日期分布
- * 并支持从会话开始日选择会话
+ * 从会话开始日或跨日继续记录的日期选择会话
  */
 export class CalendarSessionSelector {
   private container: HTMLElement | null = null;
@@ -228,7 +229,7 @@ export class CalendarSessionSelector {
     
     // 创建当前更新的哈希值，包含最新会话ID
     const selectedTime = this.selection.day;
-    const updateHash = `${this.selection.byDay}-${selectedTime}-${currentSessionId}-${latestSessionId}-${sessionList.map(s => s.id).join(',')}`;
+    const updateHash = `${this.selection.byDay}-${selectedTime}-${currentSessionId}-${latestSessionId}-${sessionList.map(s => [s.id, s.startTime, sessionLastTime(s)]).join(',')}`;
     
     // 如果与上次更新相同，跳过更新
     if (this.lastUpdateHash === updateHash) {
@@ -348,24 +349,18 @@ export class CalendarSessionSelector {
       // 创建并添加单元格
       const cell = this.createDayCell(day, className.trim(), dateStr);
       
-      // 为开始日添加会话ID数据 - 保留原有代码
-      if (sessionsByDate[dateStr]?.startSessionId) {
-        cell.dataset.sessionId = sessionsByDate[dateStr].startSessionId;
-      }
-      
-      // 新增：添加会话ID数组数据
-      if (sessionsByDate[dateStr]?.startSessionIds && sessionsByDate[dateStr]?.startSessionIds.length > 0) {
-        cell.dataset.sessionIds = JSON.stringify(sessionsByDate[dateStr].startSessionIds);
-        
-        // 如果有多个会话，添加多会话指示器
-        if (sessionsByDate[dateStr].startSessionIds.length > 1) {
+      const sessionIds = sessionsByDate[dateStr]?.sessionIds;
+      if (sessionIds) {
+        cell.dataset.sessionId = sessionIds[0];
+        cell.dataset.sessionIds = JSON.stringify(sessionIds);
+        if (sessionIds.length > 1) {
           const multiIndicator = document.createElement('span');
           multiIndicator.className = 'multi-session-indicator';
-          multiIndicator.textContent = sessionsByDate[dateStr].startSessionIds.length.toString();
+          multiIndicator.textContent = sessionIds.length.toString();
           cell.appendChild(multiIndicator);
         }
       }
-      
+
       fragment.appendChild(cell);
     }
     
@@ -398,7 +393,7 @@ export class CalendarSessionSelector {
    * 创建单个日期单元格
    */
   private createDayCell(dayNumber: number, className: string = '', dateStr?: string): HTMLElement {
-    const dayButton = !!dateStr && (this.selection.byDay || className.includes('session-start'));
+    const dayButton = !!dateStr && (this.selection.byDay || className.includes('session-start') || className.includes('session-continue'));
     const cell = document.createElement(dayButton ? 'button' : 'div');
     cell.className = `day-cell${className ? ' ' + className : ''}`;
     if (dateStr) {
@@ -445,109 +440,31 @@ export class CalendarSessionSelector {
     return cell;
   }
   
-  /**
-   * 分析会话日期
-   * 返回包含每个日期会话状态的对象
-   */
-  private analyzeSessionDates(): Record<string, {
-    hasStart: boolean,
-    hasContinue: boolean,
-    startSessionId?: string,  // 保留原有字段
-    startSessionIds: string[] // 新字段：存储所有会话ID数组
-  }> {
-    const result: Record<string, {
-      hasStart: boolean,
-      hasContinue: boolean,
-      startSessionId?: string,
-      startSessionIds: string[]
-    }> = {};
-    
-    // 如果没有会话，返回空结果
-    if (!this.sessions || this.sessions.length === 0) {
-      return result;
-    }
-    
-    // 如果会话太多，限制处理数量
-    const maxSessions = 500; // 设置合理的最大值以避免性能问题
-    const sessionsToProcess = this.sessions.length > maxSessions ? 
-      this.sessions.slice(0, maxSessions) : this.sessions;
-    
-    // 优化：预先计算当前显示月份的开始和结束日期
-    const monthStart = new Date(this.currentYear, this.currentMonth, 1);
-    const monthEnd = new Date(this.currentYear, this.currentMonth + 1, 0);
-    
-    // 添加前后一个月的缓冲，以处理跨月会话
-    const processStart = new Date(monthStart);
-    processStart.setMonth(processStart.getMonth() - 1);
-    const processEnd = new Date(monthEnd);
-    processEnd.setMonth(processEnd.getMonth() + 1);
-    
-    // 只处理当前显示月份（含缓冲）相关的会话
-    for (const session of sessionsToProcess) {
-      const startDate = new Date(session.startTime);
-      
-      // 如果会话开始日期远超出显示范围，跳过
-      if (startDate > processEnd || (session.endTime && new Date(session.endTime) < processStart)) {
-        continue;
-      }
-      
-      // 处理开始日期
-      const startDateStr = this.formatDate(startDate);
-      
-      if (!result[startDateStr]) {
-        result[startDateStr] = { 
-          hasStart: false, 
-          hasContinue: false,
-          startSessionIds: [] 
-        };
-      }
-      
-      // 标记为开始日，并存储会话ID
-      result[startDateStr].hasStart = true;
-      
-      // 保存第一个会话ID作为兼容旧代码的startSessionId
-      if (!result[startDateStr].startSessionId) {
-        result[startDateStr].startSessionId = session.id;
-      }
-      
-      // 所有会话ID存入数组
-      result[startDateStr].startSessionIds.push(session.id);
-      
-      // 以下代码保持不变，处理会话持续日期
-      if (session.endTime) {
-        const endDate = new Date(session.endTime);
-        
-        if (this.dateToString(endDate) !== this.dateToString(startDate)) {
-          // 使用优化的日期范围迭代
-          const currentDate = new Date(startDate);
-          currentDate.setDate(currentDate.getDate() + 1); // 从第二天开始
-          
-          const maxDays = 60; // 防止无限循环
-          let dayCount = 0;
-          
-          while (currentDate <= endDate && dayCount < maxDays) {
-            const dateStr = this.formatDate(currentDate);
-            
-            if (!result[dateStr]) {
-              result[dateStr] = { hasStart: false, hasContinue: false, startSessionIds: [] };
-            }
-            
-            // 标记为持续日
-            result[dateStr].hasContinue = true;
-            
-            // 移至下一天
-            currentDate.setDate(currentDate.getDate() + 1);
-            dayCount++;
-          }
-        }
+  /** 只展开可见月份内的本地日期，跨月会话从当月第一天起算。 */
+  private analyzeSessionDates() {
+    const result: Record<string, { hasStart: boolean; hasContinue: boolean; sessionIds: string[] }> = {};
+    const month: [number, number] = [
+      new Date(this.currentYear, this.currentMonth, 1).getTime(),
+      new Date(this.currentYear, this.currentMonth + 1, 1).getTime(),
+    ];
+    for (const session of this.sessions) {
+      if (!overlapsSession(session, month)) continue;
+      const date = new Date(Math.max(month[0], session.startTime));
+      date.setHours(0, 0, 0, 0);
+      const end = sessionLastTime(session);
+      while (date.getTime() < month[1] && date.getTime() <= end) {
+        const entry = result[this.formatDate(date)] ??= { hasStart: false, hasContinue: false, sessionIds: [] };
+        if (session.startTime >= date.getTime()) entry.hasStart = true;
+        else entry.hasContinue = true;
+        entry.sessionIds.push(session.id);
+        date.setDate(date.getDate() + 1);
       }
     }
-    
     return result;
   }
-  
+
   /**
-   * 判断日期是否为当前选中会话的开始日期
+   * 判断日期是否为当前选择的日期
    */
   private isSelectedDate(date: Date): boolean {
     const selectedTime = this.selection.day;
@@ -614,51 +531,23 @@ export class CalendarSessionSelector {
     const target = e.target as HTMLElement;
     const cell = target.closest('.day-cell') as HTMLElement;
 
-    if (cell?.dataset.date && this.selection.byDay) {
-      const date = new Date(`${cell.dataset.date}T00:00:00`).getTime();
+    if (!cell?.dataset.date) return;
+    const day = new Date(`${cell.dataset.date}T00:00:00`).getTime();
+    if (this.selection.byDay) {
       this.onSelection?.();
-      this.selection.selectDay(date);
+      this.selection.selectDay(day);
       return;
     }
-    
-    // 如果没有点击到单元格或不是会话开始日，忽略
-    if (!cell || !cell.classList.contains('session-start')) return;
-    
-    // 检查是否有多个会话
-    const sessionIdsStr = cell.dataset.sessionIds;
-    if (sessionIdsStr) {
-      try {
-        const sessionIds = JSON.parse(sessionIdsStr);
-        
-        if (Array.isArray(sessionIds) && sessionIds.length > 1) {
-          // 多个会话，显示选择列表
-          this.showSessionList(sessionIds, cell.dataset.date);
-          return;
-        } else if (Array.isArray(sessionIds) && sessionIds.length === 1) {
-          // 单个会话，直接选择
-          this.selectSession(sessionIds[0]);
-          return;
-        }
-      } catch (e) {
-        logger.error(_('calendar_parse_sessions_error', '解析会话ID数组失败: {0}'), e);
-        const sessionId = cell.dataset.sessionId;
-        if (sessionId) {
-          this.selectSession(sessionId);
-        }
-      }
-    }
-    
-    // 降级到原有逻辑
-    const sessionId = cell.dataset.sessionId;
-    if (sessionId) {
-      this.selectSession(sessionId);
-    }
+    if (!cell.dataset.sessionIds) return;
+    const ids: string[] = JSON.parse(cell.dataset.sessionIds);
+    if (ids.length > 1) this.showSessionList(ids, day);
+    else this.selectSession(ids[0], day);
   }
 
   /**
    * 显示指定日期的会话列表
    */
-  private showSessionList(sessionIds: string[], dateStr?: string): void {
+  private showSessionList(sessionIds: string[], day: number): void {
     // 获取列表容器
     const listContainer = document.getElementById('session-list-container');
     const sessionList = document.getElementById('session-list');
@@ -672,15 +561,12 @@ export class CalendarSessionSelector {
       sessionList.removeChild(sessionList.firstChild);
     }
     
-    // 如果有日期，更新标题
-    if (dateStr) {
-      const date = new Date(dateStr);
-      const title = listContainer.querySelector('.session-list-title');
-      if (title && date instanceof Date && !isNaN(date.getTime())) {
-        title.textContent = _('calendar_sessions_for_date', '{0}年{1}月{2}日的会话', `${date.getFullYear()}`, `${date.getMonth() + 1}`, `${date.getDate()}`);
-      }
+    const date = new Date(day);
+    const title = listContainer.querySelector('.session-list-title');
+    if (title) {
+      title.textContent = _('calendar_sessions_for_date', '{0}年{1}月{2}日的会话', `${date.getFullYear()}`, `${date.getMonth() + 1}`, `${date.getDate()}`);
     }
-    
+
     // 为每个会话创建列表项
     for (const sessionId of sessionIds) {
       const session = this.sessions.find(s => s.id === sessionId);
@@ -739,7 +625,7 @@ export class CalendarSessionSelector {
       
       // 添加点击事件
       item.addEventListener('click', () => {
-        this.selectSession(sessionId);
+        this.selectSession(sessionId, day);
       });
       
       // 添加到列表中
@@ -777,12 +663,12 @@ export class CalendarSessionSelector {
   /**
    * 选择会话
    */
-  private selectSession(sessionId: string): void {
+  private selectSession(sessionId: string, day: number): void {
     this.selectedSessionId = sessionId;
     
     // 调用会话服务加载选中会话
     this.onSelection?.();
-    this.selection.selectSession?.(sessionId)
+    this.selection.selectSession?.(sessionId, day)
       .then(() => {
         logger.log(_('calendar_session_selected', '会话已选择: {0}'), sessionId);
         this.renderCalendarDays(); // 更新选中状态

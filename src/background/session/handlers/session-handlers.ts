@@ -130,8 +130,10 @@ export class SessionMessageHandler {
           return false;
         }
 
+        const range = readDayRange(message.date);
+        if (range === null) return ctx.error('Invalid date');
         this.manager
-          .getSessions(message.options)
+          .getSessions(message.options, message.mode, range)
           .then((sessions) => {
             // 格式化为前端期望的格式
             const formattedSessions = sessions.map((s) => ({
@@ -139,9 +141,9 @@ export class SessionMessageHandler {
               title: s.title,
               startTime: s.startTime,
               endTime: s.endTime,
+              lastActivity: s.lastActivity,
               isActive: s.isActive,
-              nodeCount: s.nodeCount,
-              recordCount: s.nodeCount, // 兼容旧代码
+              ...(message.mode !== 'calendar' && { nodeCount: s.nodeCount, recordCount: s.nodeCount }),
             }));
 
             ctx.success({

@@ -86,7 +86,7 @@ export interface Visualizer {
   readonly waterfallTimeline: WaterfallTimeline | null;
   readonly treeDay: FilteredTreeDay | null;
   readonly graphDate: number | undefined;
-  readonly oceanDate: number | undefined;
+  readonly selectedDay: number | undefined;
   readonly graphCounts: Pick<GraphPageInfo, 'total' | 'matched'> | null;
   selectTreeDay(date: number): Promise<void>;
   reloadGraph(): Promise<void>;

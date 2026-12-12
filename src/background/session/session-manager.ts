@@ -1,4 +1,4 @@
-import type { SessionMetadata } from '../../lib/graph/query.js';
+import { overlapsSession, type SessionMetadata } from '../../lib/graph/query.js';
 /**
  * 会话管理器
  * 负责创建、管理和维护浏览会话
@@ -24,6 +24,7 @@ import {
   BrowsingSession,
   SessionCreationOptions,
   SessionQueryOptions,
+  SessionListMode,
   SessionUpdateOptions,
   SessionStatistics
 } from "../../types/session-types.js";
@@ -235,13 +236,22 @@ export class SessionManager {
   /**
    * 获取会话列表
    */
-  public async getSessions(options?: SessionQueryOptions): Promise<BrowsingSession[]> {
+  public async getSessions(
+    options?: SessionQueryOptions, mode?: SessionListMode, range?: [number, number]
+  ): Promise<BrowsingSession[]> {
     await this.ensureInitialized();
     
     try {
       const sessions = await this.storage.getSessions(options);
-      for (const session of sessions) session.nodeCount = await getNavigationManager().getNavigationStorage().countSessionNodes(session.id);
-      return sessions;
+      // 日历只使用日期元数据。自动选择时找到首个有记录的会话即可。
+      if (mode === 'calendar') return sessions;
+      const storage = getNavigationManager().getNavigationStorage();
+      for (const session of sessions) {
+        if (mode === 'firstWithRecords' && range && !overlapsSession(session, range)) continue;
+        session.nodeCount = await storage.countSessionNodes(session.id);
+        if (mode === 'firstWithRecords' && session.nodeCount) return [session];
+      }
+      return mode === 'firstWithRecords' ? [] : sessions;
     } catch (error) {
       logger.error(_('session_manager_get_list_failed', '获取会话列表失败: {0}'), error instanceof Error ? error.message : String(error));
       throw new _Error('session_manager_get_list_failed', '获取会话列表失败: {0}', error instanceof Error ? error.message : String(error)

@@ -1,4 +1,4 @@
-import type { BrowsingSession, NavNode, NavLink } from '../../types/session-types.js';
+import type { BrowsingSession, NavNode, NavLink, SessionSummary } from '../../types/session-types.js';
 
 export interface GraphFilters {
   reload: boolean; history: boolean; closed: boolean; showTracking: boolean;
@@ -21,6 +21,14 @@ export function matchesGraphFilters(type: string, closed: boolean, tracking: boo
   return !((type === 'link_click' && !filters.typeLink) || (type === 'address_bar' && !filters.typeAddress)
     || (type === 'form_submit' && !filters.typeForm) || (type === 'javascript' && !filters.typeJs));
 }
+export function sessionLastTime(session: SessionSummary): number {
+  return session.endTime ?? session.lastActivity ?? session.startTime;
+}
+
+export function overlapsSession(session: SessionSummary, [start, end]: [number, number]): boolean {
+  return session.startTime < end && sessionLastTime(session) >= start;
+}
+
 export type SessionMetadata = Omit<BrowsingSession, 'records' | 'edges' | 'rootIds'>;
 export function sessionMetadata(session: BrowsingSession): SessionMetadata {
   const { records, edges, rootIds, ...metadata } = session;

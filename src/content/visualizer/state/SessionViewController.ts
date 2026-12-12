@@ -136,12 +136,12 @@ export class SessionViewController {
   /**
    * 处理会话选择
    */
-  async handleSessionSelected(sessionId: string): Promise<void> {
+  async handleSessionSelected(sessionId: string, day?: number): Promise<void> {
     try {
       logger.log(_('session_selected', '选择会话: {0}'), sessionId);
 
       // 更新当前会话
-      await sessionServiceClient.switchSession(sessionId);
+      await sessionServiceClient.switchSession(sessionId, day);
       
       // 不需要再调用loadCurrentSession，switchSession内部已加载会话数据
       // 也不需要显式调用refreshVisualization，事件链会处理
@@ -302,21 +302,11 @@ export class SessionViewController {
         return;
       }
       
-      // 获取今天的日期（本地时区）
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const todayTime = today.getTime();
-      
-      // 查找今天的会话（会话的 startTime 在今天）
-      const todaySession = sessionList.find(session => {
-        const sessionDate = new Date(session.startTime);
-        sessionDate.setHours(0, 0, 0, 0);
-        return sessionDate.getTime() === todayTime;
-      });
-      
+      const today = Date.now();
+      const todaySession = await sessionServiceClient.findSession(today);
       if (todaySession) {
         logger.log(_('today_session_found', '找到今天的会话: {0}'), todaySession.id);
-        await this.handleSessionSelected(todaySession.id);
+        await this.handleSessionSelected(todaySession.id, today);
       } else {
         logger.warn(_('no_session_for_today', '没有找到今天的会话'));
         this.uiManager.showError(_('content_no_session_for_today', '没有找到今天的会话'));

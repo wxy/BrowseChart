@@ -14,9 +14,9 @@ export class ControlPanel {
     this.viewSwitcher = new ViewSwitcher(visualizer);
     this.calendarSessionSelector = new CalendarSessionSelector({
       get byDay() { return visualizer.currentView === 'tree'; },
-      get day() { return visualizer.graphDate; },
+      get day() { return visualizer.selectedDay; },
       selectDay: day => void visualizer.selectTreeDay(day).catch(error => visualizer.showError(String(error))),
-      selectSession: id => sessionServiceClient.switchSession(id),
+      selectSession: (id, day) => sessionServiceClient.switchSession(id, day),
     });
     this.filterPanel = new FilterPanel(visualizer);
   }

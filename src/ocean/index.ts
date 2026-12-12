@@ -411,7 +411,7 @@ async function initialize(): Promise<void> {
 
   async function loadCalendarSessions(): Promise<void> {
     try {
-      const { sessions } = await sendToBackground('getSessions', { options: { sortBy: 'startTime', sortOrder: 'desc', limit: 500 } });
+      const { sessions } = await sendToBackground('getSessions', { mode: 'calendar', options: { sortBy: 'startTime', sortOrder: 'desc' } });
       calendarSessions = sessions;
       calendar.update(calendarSessions, undefined, calendarSessions[0]?.id);
     } catch (error) {
