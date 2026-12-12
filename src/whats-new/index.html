@@ -11,24 +11,33 @@
   <main>
     <header>
       <p class="release"><img src="../images/logo-48.png" width="22" height="22" alt=""><span id="whats-new-version" translate="no"></span></p>
-      <h1 data-i18n="whats_new_title">本次更新</h1>
+      <h1 data-i18n="whats_new_rename">Navigraph 已更名为 BrowseChart</h1>
+      <p data-i18n="whats_new_continuity">从 2.0.1 起，我们换了名字。你仍在使用同一个扩展，浏览记录和设置无需迁移。</p>
     </header>
 
-    <div class="chart-preview" aria-hidden="true">
-      <img src="../images/ocean-wind.png" width="19" height="19" alt="">
-      <span class="preview-island"></span>
-      <span class="preview-island far-shore"></span>
-      <span class="preview-ship"></span>
-    </div>
+    <section aria-labelledby="whats-new-stability">
+      <h2 id="whats-new-stability" data-i18n="whats_new_stability">稳定性更新</h2>
+      <ul>
+        <li data-i18n="whats_new_history_fix">修复了清空后部分记录重新出现、访问次数重复计算的问题。</li>
+        <li data-i18n="whats_new_settings_fix">切换主题或语言时，保留尚未保存的设置。</li>
+        <li data-i18n="whats_new_calendar_fix">跨天浏览时，在日历里选择其中任一天，都能找到这段会话。</li>
+      </ul>
+    </section>
 
-    <section aria-labelledby="whats-new-feature">
-      <h2 id="whats-new-feature" data-i18n="ocean_view">航海图</h2>
+    <details class="previous-release">
+      <summary>2.0.0 · <span data-i18n="ocean_view">航海图</span></summary>
+      <div class="chart-preview" aria-hidden="true">
+        <img src="../images/ocean-wind.png" width="19" height="19" alt="">
+        <span class="preview-island"></span>
+        <span class="preview-island far-shore"></span>
+        <span class="preview-ship"></span>
+      </div>
       <p data-i18n="whats_new_ocean_intro">把浏览记录变成航海图。一个网站是一座岛，一个标签页是一艘船。</p>
       <ul>
         <li data-i18n="whats_new_ocean_replay">按天回放，点击岛屿或船只查看访问详情。</li>
         <li data-i18n="whats_new_ocean_save">在海面点击右键，复制或保存当前航海图。</li>
       </ul>
-    </section>
+    </details>
 
     <button id="whats-new-continue" type="button" data-i18n="whats_new_continue">进入 BrowseChart</button>
     <p id="whats-new-status" role="status"></p>

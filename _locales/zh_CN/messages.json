@@ -5532,7 +5532,25 @@
     "message": "更新记录"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · 有重要更新"
+    "message": "Navigraph 已更名为 BrowseChart · 查看稳定性更新"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph 已更名为 BrowseChart"
+  },
+  "whats_new_continuity": {
+    "message": "从 2.0.1 起，我们换了名字。你仍在使用同一个扩展，浏览记录和设置无需迁移。"
+  },
+  "whats_new_stability": {
+    "message": "稳定性更新"
+  },
+  "whats_new_history_fix": {
+    "message": "修复了清空后部分记录重新出现、访问次数重复计算的问题。"
+  },
+  "whats_new_settings_fix": {
+    "message": "切换主题或语言时，保留尚未保存的设置。"
+  },
+  "whats_new_calendar_fix": {
+    "message": "跨天浏览时，在日历里选择其中任一天，都能找到这段会话。"
   },
   "whats_new_ocean_intro": {
     "message": "把浏览记录变成航海图。一个网站是一座岛，一个标签页是一艘船。"

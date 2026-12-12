@@ -5532,7 +5532,25 @@
     "message": "Historique des mises à jour"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · Mise à jour importante"
+    "message": "Navigraph devient BrowseChart · Voir les correctifs de stabilité"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph devient BrowseChart"
+  },
+  "whats_new_continuity": {
+    "message": "Depuis la version 2.0.1, l’extension porte un nouveau nom. Votre historique et vos réglages sont conservés."
+  },
+  "whats_new_stability": {
+    "message": "Correctifs de stabilité"
+  },
+  "whats_new_history_fix": {
+    "message": "Des visites pouvaient réapparaître après effacement ou être comptées deux fois. Ces problèmes sont corrigés."
+  },
+  "whats_new_settings_fix": {
+    "message": "Changer de thème ou de langue préserve vos réglages non enregistrés."
+  },
+  "whats_new_calendar_fix": {
+    "message": "Une session qui se poursuit après minuit apparaît dans le calendrier aux deux dates."
   },
   "whats_new_ocean_intro": {
     "message": "Votre historique de navigation devient une carte marine. Chaque site est une île, chaque onglet un navire."

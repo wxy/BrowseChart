@@ -5532,7 +5532,25 @@
     "message": "更新記錄"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · 有重要更新"
+    "message": "Navigraph 已更名為 BrowseChart · 查看穩定性更新"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph 已更名為 BrowseChart"
+  },
+  "whats_new_continuity": {
+    "message": "我們從 2.0.1 版起改用新名稱。這仍是原來的擴充功能，無須移轉瀏覽記錄或設定。"
+  },
+  "whats_new_stability": {
+    "message": "穩定性更新"
+  },
+  "whats_new_history_fix": {
+    "message": "修正清除後部分記錄再次出現，以及造訪次數重複計算的問題。"
+  },
+  "whats_new_settings_fix": {
+    "message": "切換主題或語言時，會保留尚未儲存的設定。"
+  },
+  "whats_new_calendar_fix": {
+    "message": "會話跨日時，在日曆中選取其中任一天都能找到該會話。"
   },
   "whats_new_ocean_intro": {
     "message": "把瀏覽記錄變成航海圖。每個網站是一座島，每個分頁是一艘船。"

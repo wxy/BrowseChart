@@ -5532,7 +5532,25 @@
     "message": "Versionshinweise"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · Wichtiges Update verfügbar"
+    "message": "Navigraph heißt jetzt BrowseChart · Stabilitätsupdate ansehen"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph heißt jetzt BrowseChart"
+  },
+  "whats_new_continuity": {
+    "message": "Seit Version 2.0.1 hat die Erweiterung einen neuen Namen. Ihr Verlauf und Ihre Einstellungen bleiben erhalten."
+  },
+  "whats_new_stability": {
+    "message": "Mehr Stabilität"
+  },
+  "whats_new_history_fix": {
+    "message": "Fehler behoben, durch die gelöschte Einträge wieder erschienen oder Besuche doppelt gezählt wurden."
+  },
+  "whats_new_settings_fix": {
+    "message": "Beim Wechsel von Design oder Sprache bleiben ungespeicherte Änderungen erhalten."
+  },
+  "whats_new_calendar_fix": {
+    "message": "Sitzungen über Mitternacht finden Sie im Kalender an beiden Tagen."
   },
   "whats_new_ocean_intro": {
     "message": "Der Browserverlauf wird zur Seekarte. Jede Website ist eine Insel, jeder Tab ein Schiff."

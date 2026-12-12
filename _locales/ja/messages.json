@@ -5526,13 +5526,31 @@
     "description": "Ships moving at the same replay time"
   },
   "whats_new_title": {
-    "message": "新機能"
+    "message": "更新内容"
   },
   "whats_new_history": {
     "message": "更新履歴"
   },
   "whats_new_action_title": {
-    "message": "BrowseChart · 重要なアップデート"
+    "message": "Navigraph は BrowseChart に名称変更しました · 安定性の改善点を見る"
+  },
+  "whats_new_rename": {
+    "message": "Navigraph は BrowseChart に名称変更しました"
+  },
+  "whats_new_continuity": {
+    "message": "バージョン 2.0.1 から名称が変わりました。これまでと同じ拡張機能です。閲覧履歴や設定を移行する必要はありません。"
+  },
+  "whats_new_stability": {
+    "message": "安定性の向上"
+  },
+  "whats_new_history_fix": {
+    "message": "消去した履歴が再び表示されたり、訪問回数が二重に計上されたりする問題を修正しました。"
+  },
+  "whats_new_settings_fix": {
+    "message": "テーマや言語を切り替えても、保存前の設定が保持されます。"
+  },
+  "whats_new_calendar_fix": {
+    "message": "日付をまたぐセッションは、カレンダーのどちらの日付からも選べます。"
   },
   "whats_new_ocean_intro": {
     "message": "閲覧履歴が航海図になります。ウェブサイトは島に、タブは船になります。"

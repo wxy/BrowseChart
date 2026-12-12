@@ -56,7 +56,7 @@ function presentAction(): void {
   const announcement = unread === true && !warning;
   const title = phase === 'error' ? _('recording_health_error', '记录异常：部分浏览记录可能未保存。')
     : phase === 'unknown' ? _('recording_health_unknown', '暂时无法确认记录状态。')
-      : announcement ? _('whats_new_action_title', 'BrowseChart · 有重要更新')
+      : announcement ? _('whats_new_action_title', 'Navigraph 已更名为 BrowseChart · 查看稳定性更新')
         : phase === 'recovered' ? _('recording_health_recovered', '后续记录已保存；此前可能漏记的记录不会自动补回。') : 'BrowseChart';
   setAction('badge', () => chrome.action.setBadgeText({ text: warning ? '!' : '' }));
   setAction('color', () => chrome.action.setBadgeBackgroundColor({ color: '#b42318' }));

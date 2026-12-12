@@ -25,6 +25,7 @@
 
 body {
   margin: 0;
+  font: inherit;
   overflow-wrap: anywhere;
 }
 
@@ -39,12 +40,16 @@ main {
 
 .popup { inline-size: 25rem; max-inline-size: 100%; background: var(--paper); }
 .popup main { margin: 0; border: 0; border-radius: 0; }
+.popup .previous-release { display: none; }
+
+header { padding-block-end: 1rem; border-block-end: 1px solid var(--line); }
+p { margin: 0; }
 
 .release {
   display: flex;
   align-items: center;
   gap: .5rem;
-  margin: 0 0 .55rem;
+  margin: 0 0 .85rem;
   color: var(--muted);
   font-size: .89rem;
   font-weight: 650;
@@ -52,16 +57,20 @@ main {
 
 h1, h2 {
   font-family: Georgia, 'Songti SC', serif;
-  text-wrap: balance;
+  word-break: keep-all;
 }
 
-h1 { margin: 0 0 1rem; font-size: 2rem; line-height: 1.12; }
+h1 { margin: 0 0 .55rem; font-size: 1.75rem; line-height: 1.2; }
 h2 { margin: .95rem 0 .3rem; font-size: 1.32rem; }
-section p { margin: 0 0 .55rem; }
 ul { margin: 0 0 1.15rem; padding-inline-start: 1.1rem; color: var(--muted); }
-li + li { margin-block-start: .28rem; }
+li + li { margin-block-start: .45rem; }
+
+.previous-release { margin-block-end: 1rem; border-block-start: 1px solid var(--line); }
+.previous-release summary { padding-block-start: .85rem; cursor: pointer; font-weight: 600; }
+.previous-release p { margin-block-end: .55rem; }
 
 .chart-preview {
+  margin-block: .8rem;
   position: relative;
   aspect-ratio: 3.05;
   overflow: hidden;
