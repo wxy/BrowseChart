@@ -109,11 +109,8 @@ export class NavigationStorage {
     }
   }
   
-  /**
-   * 保存导航节点
-   */
-  private notifyChanged(): void {
-    void Promise.resolve().then(() => chrome.runtime.sendMessage({ target: 'content', action: 'refreshVisualization' })).catch(() => {});
+  private notifyChanged(cleared = false): void {
+    void Promise.resolve().then(() => chrome.runtime.sendMessage({ target: 'content', action: 'refreshVisualization', cleared })).catch(() => {});
   }
 
   /** Ordinary UI queries scan only covering keys and materialize the selected window. */
@@ -884,7 +881,7 @@ export class NavigationStorage {
     await this.ensureInitialized();
     const stores = includeSessions ? ['nodes', 'edges', 'sessions'] : ['nodes', 'edges'];
     await this.db.mutate(stores, tx => { for (const name of stores) tx.objectStore(name).clear(); });
-    this.notifyChanged();
+    this.notifyChanged(true);
   }
 
 }
