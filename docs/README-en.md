@@ -5,7 +5,7 @@ BrowseChart: Visualizing Browsing History
 
 ## Key Features
 
-- 📊 **Browsing History Visualization** - Display web browsing paths using Tree and Waterfall diagrams
+- 📊 **Browsing History Visualization** - Review your browsing paths in the Tree, Waterfall or Sea chart view
 - 🗂️ **Session Management** - Automatically organize browsing activities into meaningful sessions
 - 🔄 **Real-Time Updates** - Dynamically update navigation diagrams while browsing
 - 🛡️ **Privacy Protection** - Browsing history stays in the local browser profile; preferences may sync through the browser account
@@ -40,7 +40,7 @@ BrowseChart: Visualizing Browsing History
 
 ### View Interactions
 
-BrowseChart provides two complementary views: Tree Diagram and Waterfall Diagram.
+The Tree and Sea chart views show visits by day. The Waterfall view shows them by session.
 
 #### Tree Diagram
 
@@ -63,8 +63,8 @@ Purpose: Display events/requests along a timeline, making it easy to identify ov
 
 The options page includes several preferences for adjusting the extension's behavior:
 
-- Idle time threshold for session splitting (used to automatically split sessions)
-- Session mode selection (e.g., daily / manual / activity-based)
+- **Weekday Mode (Recommended)** End the session after the selected idle period and start a new one when you browse again.
+- **Continuous session** Keep visits in the same session after a break or when the date changes.
 - Language selection (used to force the localization language of the interface)
 
 Explanation: Node filtering, visibility control, and more detailed filtering operations are provided by the filtering controls in the sidebar or controls within the view. The options page focuses on global behavior and localization settings.
@@ -72,7 +72,7 @@ Explanation: Node filtering, visibility control, and more detailed filtering ope
 ### Troubleshooting (FAQ)
 
 - View not updating: Refresh the extension page or try reloading the session.
-- Session splitting issues: Adjust the idle time threshold in the options page to achieve a split more in line with expectations.
+- If a long break does not end the session, check whether you selected Continuous session or set the idle timeout to 0.
 
 ## Data Management and Privacy
 

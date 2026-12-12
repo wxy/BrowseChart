@@ -670,7 +670,7 @@ function getConnectedNodes(edge: Element, container: Element): Element[] {
     
     // 4. 如果仍无法获取ID，则放弃并返回空数组
     if (!sourceId || !targetId) {
-      logger.debug(_('state_manager_edge_data_extraction_failed', '无法从边数据中提取源和目标ID：{0}'), edge);
+      logger.debug(_('state_manager_edge_data_extraction_failed', '无法从边数据中提取源和目标 ID'), edge);
       return [];
     }
     

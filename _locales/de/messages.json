@@ -3579,6 +3579,10 @@
     "message": "Typ",
     "description": "类型标签"
   },
+  "content_unknown_time": {
+    "message": "Zeit unbekannt",
+    "description": "没有可用访问时间时显示的文字"
+  },
   "content_time_label": {
     "message": "Zeit",
     "description": "时间标签"
@@ -4244,15 +4248,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "Manueller Modus",
+    "message": "Fortlaufende Sitzung",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "Jeden Tag automatisch eine neue Sitzung erstellen und die aktuelle Sitzung nach einer Zeit der Inaktivität beenden",
+    "message": "Nach der eingestellten Leerlaufzeit endet die Sitzung. Beim nächsten Besuch beginnt eine neue Sitzung.",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "Erfordert manuelles Erstellen und Beenden von Sitzungen",
+    "message": "Nach einer Pause oder einem Datumswechsel werden neue Besuche derselben Sitzung zugeordnet.",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {

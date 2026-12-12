@@ -2708,7 +2708,7 @@
     "description": "页面刷新节点类型名称"
   },
   "vis_utils_node_type_history_navigation": {
-    "message": "Navigation historique",
+    "message": "Navigation dans l’historique",
     "description": "历史导航(前进/后退)节点类型名称"
   },
   "vis_utils_node_type_redirect": {
@@ -3579,6 +3579,10 @@
     "message": "Type",
     "description": "类型标签"
   },
+  "content_unknown_time": {
+    "message": "Heure inconnue",
+    "description": "没有可用访问时间时显示的文字"
+  },
   "content_time_label": {
     "message": "temps",
     "description": "时间标签"
@@ -4244,15 +4248,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "Mode manuel",
+    "message": "Session continue",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "Créer automatiquement une nouvelle session chaque jour et terminer la session en cours après une période d'inactivité",
+    "message": "La session se termine après la durée d’inactivité choisie. La prochaine visite ouvre une nouvelle session.",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "Nécessite la création et la fin manuelles des sessions",
+    "message": "Les visites restent dans la même session après une pause ou un changement de date.",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {

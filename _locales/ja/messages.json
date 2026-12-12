@@ -888,7 +888,7 @@
     "description": "显示活跃节点数量的日志消息，{0}为节点数量"
   },
   "consistency_checker_orphaned_found": {
-    "message": "孤立したノードが見つかりました (ダウンとマークされています)",
+    "message": "孤立したノードが {0} 件見つかり、閉じた状態に設定しました",
     "description": "发现孤立节点时的日志消息，{0}为节点数量"
   },
   "consistency_checker_marking_node": {
@@ -3579,6 +3579,10 @@
     "message": "タイプ",
     "description": "类型标签"
   },
+  "content_unknown_time": {
+    "message": "時刻不明",
+    "description": "没有可用访问时间时显示的文字"
+  },
   "content_time_label": {
     "message": "時間",
     "description": "时间标签"
@@ -4244,15 +4248,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "手動モード",
+    "message": "継続セッション",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "毎日自動的に新しいセッションを作成し、一定時間操作がないと現在のセッションを終了します。",
+    "message": "設定した時間操作がないとセッションが終了し、次の閲覧時に新しいセッションが始まります。",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "セッションを手動で作成および終了する必要がある",
+    "message": "操作を中断したり日付が変わったりしても、同じセッションに閲覧履歴を記録します。",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {

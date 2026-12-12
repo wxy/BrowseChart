@@ -2708,7 +2708,7 @@
     "description": "页面刷新节点类型名称"
   },
   "vis_utils_node_type_history_navigation": {
-    "message": "История Навигация",
+    "message": "Переход по истории",
     "description": "历史导航(前进/后退)节点类型名称"
   },
   "vis_utils_node_type_redirect": {
@@ -3579,6 +3579,10 @@
     "message": "тип",
     "description": "类型标签"
   },
+  "content_unknown_time": {
+    "message": "Время неизвестно",
+    "description": "没有可用访问时间时显示的文字"
+  },
   "content_time_label": {
     "message": "время",
     "description": "时间标签"
@@ -4244,15 +4248,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "Ручной режим",
+    "message": "Непрерывный сеанс",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "Автоматически создавать новый сеанс каждый день и завершать текущий сеанс после определенного периода бездействия",
+    "message": "Сеанс завершается после заданного времени бездействия. При следующем посещении начнётся новый сеанс.",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "Требуется ручное создание и завершение сеансов",
+    "message": "После перерыва или смены даты посещения сохраняются в том же сеансе.",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {
