@@ -19,9 +19,6 @@ export class NodeTracker {
   private tabStateManager: TabStateManager;
   private sessionId: string;
 
-  // 待更新节点列表
-  private pendingUpdates = new Map<number, string[]>(); // 标签页ID -> 待更新节点ID数组
-
   // 缓存
   private tabNodeIdCache = new Map<string, string>(); // "tabId-url" -> 节点ID
 
@@ -117,7 +114,6 @@ export class NodeTracker {
       this.tabStateManager.addToNavigationHistory(tabId, nodeId);
       this.tabStateManager.updateTabState(tabId, { url, lastNodeId: nodeId, lastNavigation: timestamp });
       this.addTabNodeCache(tabId, url, nodeId);
-      this.addToPendingUpdates(tabId, nodeId);
       return nodeId;
     } catch (error) {
       logger.error(_('node_tracker_create_failed', '创建节点失败: {0}'), error);
@@ -174,33 +170,19 @@ export class NodeTracker {
       const updates: Partial<NavNode> = {};
       const updatedFields: string[] = [];
 
-      // 标题处理 - 应用优先级策略
-      if (metadata.title) {
-        if (!record.title) {
-          // 如果没有现有标题，直接使用新标题
-          updates.title = metadata.title;
-          updatedFields.push("title");
-        } else if (
-          source === "content_script" &&
-          (record.title.length < metadata.title.length ||
+      // 当前标签的实时标题可以覆盖创建节点时读到的旧标题。
+      if (metadata.title && metadata.title !== record.title) {
+        const useTitle = !record.title || source === "chrome_api" ||
+          (source === "content_script" && (
+            record.title.length < metadata.title.length ||
             record.title.includes("New Tab") ||
-            record.title.includes("Untitled"))
-        ) {
-          // 内容脚本提供的更长/更有意义的标题优先
+            record.title.includes("Untitled")
+          ));
+        if (useTitle) {
           updates.title = metadata.title;
           updatedFields.push("title");
-        } else if (
-          source === "chrome_api" &&
-          record.source === "navigation_event"
-        ) {
-          // Chrome API 提供的标题覆盖导航事件的标题
-          updates.title = metadata.title;
-          updatedFields.push("title");
-        }
-
-        if (updates.title) {
-          logger.log(_('node_tracker_title_update', '更新标题: {0} → {1}'), 
-            record.title || _('content_unnamed_page', '未命名页面'), 
+          logger.log(_('node_tracker_title_update', '更新标题: {0} → {1}'),
+            record.title || _('content_unnamed_page', '未命名页面'),
             updates.title
           );
         }
@@ -436,39 +418,6 @@ export class NodeTracker {
   }
 
   /**
-   * 添加到待更新列表
-   * @param tabId 标签页ID
-   * @param nodeId 节点ID
-   */
-  addToPendingUpdates(tabId: number, nodeId: string): void {
-    if (!this.pendingUpdates.has(tabId)) {
-      this.pendingUpdates.set(tabId, []);
-    }
-
-    const updates = this.pendingUpdates.get(tabId)!;
-    if (!updates.includes(nodeId)) {
-      updates.push(nodeId);
-    }
-  }
-
-  /**
-   * 获取标签页的待更新节点列表
-   * @param tabId 标签页ID
-   * @returns 节点ID数组
-   */
-  getPendingUpdates(tabId: number): string[] {
-    return this.pendingUpdates.get(tabId) || [];
-  }
-
-  /**
-   * 清除标签页的待更新节点
-   * @param tabId 标签页ID
-   */
-  clearPendingUpdates(tabId: number): void {
-    this.pendingUpdates.delete(tabId);
-  }
-
-  /**
    * 获取当前活跃的节点
    * @returns 节点数组
    */
@@ -510,13 +459,11 @@ export class NodeTracker {
   }
 
   /**
-   * 清理过期缓存和待更新列表
+   * 清理过期缓存
    */
   async cleanupCache(): Promise<void> {
     try {
-      // Pending metadata and tab caches are bounded independently of graph size.
       while (this.tabNodeIdCache.size > 2000) this.tabNodeIdCache.delete(this.tabNodeIdCache.keys().next().value!);
-      for (const [tabId, ids] of this.pendingUpdates) this.pendingUpdates.set(tabId, ids.slice(-50));
 
     } catch (error) {
       logger.error(_('node_tracker_cache_cleanup_failed', '清理缓存失败: {0}'), error);
@@ -525,11 +472,10 @@ export class NodeTracker {
 
   /**
    * 重置状态
-   * 清除所有缓存和待更新列表
+   * 清除所有缓存
    */
   reset(): void {
     this.tabNodeIdCache.clear();
-    this.pendingUpdates.clear();
 
     logger.log(_('node_tracker_reset_complete', '节点追踪器已重置'));
   }

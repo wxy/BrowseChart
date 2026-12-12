@@ -3623,6 +3623,10 @@
     "message": "ソース",
     "description": "引用来源标签"
   },
+  "content_status_session_ended": {
+    "message": "セッション終了",
+    "description": "节点所属会话已结束"
+  },
   "content_status_closed": {
     "message": "閉鎖",
     "description": "已关闭状态"

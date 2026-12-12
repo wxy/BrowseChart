@@ -3,6 +3,11 @@ import type { NavNode } from '../../types/session-types.js';
 export const TREE_DAY_LIMIT = 10_000;
 export const TREE_NODE_BATCH = 50;
 
+// Derived on detail reads only. A session ending does not imply that the tab was closed.
+export interface TreeNodeDetails extends NavNode {
+  sessionEndTime?: number;
+}
+
 export interface TreeDayNode extends Pick<NavNode, 'id' | 'parentId' | 'sessionId' | 'tabId' | 'timestamp' | 'type' | 'isClosed'> {
   site: string;
   tracking: boolean;

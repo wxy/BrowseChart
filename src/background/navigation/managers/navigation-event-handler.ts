@@ -205,32 +205,18 @@ export class NavigationEventHandler {
         return;
       }
 
-      // 获取此标签页中需要更新的节点ID
-      const nodeIds = this.nodeTracker.getPendingUpdates(tabId);
-      if (nodeIds.length === 0) {
-        return;
-      }
-
-      // 使用统一方法更新元数据
-      for (const nodeId of nodeIds) {
-        await this.nodeTracker.updateNodeMetadata(
-          nodeId,
-          {
-            title: changeInfo.title,
-            favicon: changeInfo.favIconUrl,
-          },
-          "chrome_api"
-        );
-      }
-
-      // 更新标签页状态
+      // 标题和图标可能在路由切换后分别到达，只更新当前页面。
+      const current = this.tabStateManager.getTabState(tabId);
+      if (!current?.lastNodeId || current.url !== tab.url) return;
+      await this.nodeTracker.updateNodeMetadata(
+        current.lastNodeId,
+        { title: changeInfo.title, favicon: changeInfo.favIconUrl },
+        "chrome_api"
+      );
       this.tabStateManager.updateTabState(tabId, {
-        title: changeInfo.title,
-        favicon: changeInfo.favIconUrl,
+        title: tab.title,
+        favicon: tab.favIconUrl,
       });
-
-      // 清理已更新的节点
-      this.nodeTracker.clearPendingUpdates(tabId);
     } catch (error) {
       logger.error(_('nav_event_handler_tab_update_failed', '处理标签页更新失败: {0}'), error instanceof Error ? error.message : String(error));
     }
@@ -318,7 +304,6 @@ export class NavigationEventHandler {
       this.tabStateManager.markTabRemoved(tabId);
 
       // 清理标签页相关数据
-      this.nodeTracker.clearPendingUpdates(tabId);
       this.pendingNavigationTracker.clearTabNavigations(tabId);
     } catch (error) {
       logger.error(_('nav_event_handler_tab_remove_failed', '处理标签页移除失败: {0}'), error instanceof Error ? error.message : String(error));
@@ -567,7 +552,6 @@ export class NavigationEventHandler {
         lastNodeId: finalIdAfter,
         lastNavigation: now,
       });
-      this.nodeTracker.addToPendingUpdates(tabId, finalIdAfter);
       this.nodeTracker.addTabNodeCache(tabId, url, finalIdAfter);
 
       // 创建边
@@ -718,7 +702,6 @@ export class NavigationEventHandler {
       const finalId = savedId || nodeId;
       this.tabStateManager.addToNavigationHistory(tabId, finalId);
       this.tabStateManager.updateTabState(tabId, { url, lastNodeId: finalId, lastNavigation: now });
-      this.nodeTracker.addToPendingUpdates(tabId, finalId);
       this.nodeTracker.addTabNodeCache(tabId, url, finalId);
 
       // 如果存在父节点，创建边（使用最终ID）
@@ -874,7 +857,6 @@ export class NavigationEventHandler {
       const finalId = savedId || nodeId;
       this.tabStateManager.addToNavigationHistory(tabId, finalId);
       this.tabStateManager.updateTabState(tabId, { url, lastNodeId: finalId, lastNavigation: now });
-      this.nodeTracker.addToPendingUpdates(tabId, finalId);
       this.nodeTracker.addTabNodeCache(tabId, url, finalId);
 
       // 14. 如果存在父节点，创建边（使用最终ID）
