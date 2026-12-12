@@ -43,21 +43,11 @@ export class NavigationMessageHandler {
       
       const handleRequest = async () => {
         try {
-          const { tabId, url, referrer, timestamp } = message;
-          
-          // 获取或创建节点
-          const node = await this.nodeTracker.getOrCreateNodeForUrl(url, {
-            tabId,
-            referrer: referrer || '',  // 如果客户端没遵循新类型，提供默认值作为后备
-            timestamp: timestamp || Date.now()  // 如果客户端没遵循新类型，提供默认值作为后备
-          });
-          
-          if (node && node.id) {
-            logger.log(_('nav_msg_handler_node_assigned', '为URL分配节点ID: {0} -> {1}'), url, node.id);
-            ctx.success({ nodeId: node.id });
-          } else {
-            ctx.error(_('nav_msg_error_create_node', '无法创建节点'));
-          }
+          // 访问由导航事件记录。清空或会话结束后，迟到的查询没有对应节点。
+          const nodeId = getSessionManager().getLatestSessionId()
+            ? await this.nodeTracker.getNodeIdForTab(message.tabId, message.url)
+            : null;
+          ctx.success({ nodeId });
         } catch (error) {
           logger.error(_('nav_msg_handler_get_node_id_failed', '处理getNodeId失败: {0}'), error instanceof Error ? error.message : String(error));
           ctx.error(_('nav_msg_error_get_node', '获取节点ID失败: {0}'), error instanceof Error ? error.message : String(error));

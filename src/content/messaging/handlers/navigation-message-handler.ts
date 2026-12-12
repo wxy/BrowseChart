@@ -93,6 +93,8 @@ export class NavigationMessageHandler {
           } as BaseResponse);
         }
         
+        // 在合并刷新之前关闭旧详情，避免随后到达的普通写入通知覆盖清空事件。
+        if (message.cleared) this.visualizer.hideNodeDetails();
         clearTimeout(this.refreshTimer);
         this.refreshTimer = setTimeout(() => {
           void this.visualizer.refreshData().catch(error => logger.error('Refresh failed', error));

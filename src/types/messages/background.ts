@@ -336,7 +336,7 @@ export namespace BackgroundResponses {
   }
 
   export interface GetNodeIdResponse extends BaseResponse {
-    nodeId?: string;
+    nodeId?: string | null;
   }
 
   /**

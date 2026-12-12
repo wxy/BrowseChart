@@ -144,99 +144,6 @@ export class NodeTracker {
   public getTabNodeCache(tabId: number, url: string): string | undefined {
     return this.tabNodeIdCache.get(`${tabId}-${url}`);
   }
-  /**
-   * 获取或创建URL对应的节点
-   * @param url 页面URL
-   * @param options 创建选项
-   * @returns 节点信息对象或null
-   */
-  async getOrCreateNodeForUrl(
-    url: string,
-    options: {
-      tabId: number;
-      referrer?: string;
-      timestamp?: number;
-    }
-  ): Promise<{ id: string; isNew?: boolean } | null> {
-    try {
-      const { tabId, referrer, timestamp = Date.now() } = options;
-
-      // 1. 首先尝试从标签页中查找节点
-      let nodeId = await this.getNodeIdForTab(tabId, url);
-
-      if (nodeId) {
-        // 找到现有节点，更新访问信息
-        await this.navigationStorage.updateNode(nodeId, {
-          lastVisit: timestamp,
-          visitCount: await this.incrementVisitCount(nodeId),
-        }, 'recording');
-
-        return { id: nodeId };
-      }
-
-      // 2. 如果没找到，创建新节点
-      nodeId = IdGenerator.generateNodeId(tabId, url);
-
-      // 7. 查找可能的父节点
-      let parentId = "";
-
-      // 如果提供了引用页面，尝试查找对应节点作为父节点
-      if (referrer) {
-        const referrerNodeId = await this.findNodeByUrl(referrer);
-        if (referrerNodeId) {
-          parentId = referrerNodeId;
-        }
-      }
-
-      // 如果还没找到父节点，尝试使用当前标签页的最后一个节点
-      if (!parentId) {
-        parentId = this.tabStateManager.getLastNodeId(tabId) || "";
-      }
-
-      // 8. 创建导航记录
-      const record: NavNode = {
-        id: nodeId,
-        tabId: tabId,
-        url: url,
-        timestamp: timestamp,
-        sessionId: this.sessionId,
-        parentId: parentId,
-        type: "initial",
-        openTarget: "same_tab",
-        source: "chrome_api",
-        firstVisit: timestamp,
-        lastVisit: timestamp,
-        visitCount: 1,
-        reloadCount: 0,
-        frameId: 0,
-        parentFrameId: -1,
-      };
-
-      // 保存记录并获取实际保存的ID（用于处理合并到已有节点的情况）
-      const savedId = await this.navigationStorage.saveNode(record);
-
-      // 使用实际保存的 ID 更新历史、状态与缓存（如果合并发生，savedId 可能与生成的 nodeId 不同）
-      const finalId = savedId || nodeId;
-      this.tabStateManager.addToNavigationHistory(tabId, finalId);
-
-      this.tabStateManager.updateTabState(tabId, {
-        url: url,
-        lastNodeId: finalId,
-        lastNavigation: timestamp,
-      });
-
-      this.addToPendingUpdates(tabId, finalId);
-
-      this.tabNodeIdCache.set(`${tabId}-${url}`, finalId);
-
-  // 返回最终ID（并指示是否为新创建）
-  const isNew = finalId === nodeId; // 如果合并到了已有节点，则 finalId !== 初始生成的 nodeId
-  return { id: finalId, isNew };
-    } catch (error) {
-      logger.error(_('node_tracker_get_or_create_failed', '获取或创建URL节点失败: {0}'), error);
-      return null;
-    }
-  }
 
   /**
    * 更新节点元数据
@@ -526,19 +433,6 @@ export class NodeTracker {
     } catch (error) {
       logger.error(_('node_tracker_handling_navigation_completed_failed', '处理导航完成失败: {0}'), error);
     }
-  }
-
-  /**
-   * 增加节点访问计数
-   * @param nodeId 节点ID
-   * @returns 新的访问计数
-   */
-  async incrementVisitCount(nodeId: string): Promise<number> {
-    const record = await this.navigationStorage.getNode(nodeId);
-    if (!record) return 1;
-
-    const newCount = (record.visitCount || 0) + 1;
-    return newCount;
   }
 
   /**

@@ -640,6 +640,9 @@ export class NavigationVisualizer implements Visualizer {
   public showNodeDetails(node: NavNode): void {
     this.uiManager.showNodeDetails(node);
   }
+  public hideNodeDetails(): void {
+    this.uiManager.hideNodeDetails();
+  }
   public showDetailedError(
     title: string,
     message: string,

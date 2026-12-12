@@ -94,18 +94,18 @@ export class BackgroundMessageService extends BaseMessageService<'background'> {
     if (message.tabId !== undefined && message.tabId !== tabId) throw new Error('Tab mismatch');
     const activeFrame = await chrome.webNavigation.getFrame({ tabId, frameId: 0 });
     if (!activeFrame || (sender.documentId && activeFrame.documentId !== sender.documentId)) throw new Error('Inactive document');
-    await getSessionManager().ensureRecordingSession();
+    // 同一文档的路由变化后，sender.url 仍可能是初始地址。
+    const documentUrl = activeFrame.url;
     message.tabId = tabId;
     const required: Record<string, string[]> = {
       getNodeId: ['url'], pageTitleUpdated: ['title'], faviconUpdated: ['faviconUrl'],
       pageLoaded: ['url'], linkClicked: ['sourcePageId', 'sourceUrl', 'targetUrl'],
       jsNavigation: ['sourcePageId', 'sourceUrl', 'targetUrl'], formSubmitted: ['sourcePageId', 'sourceUrl', 'formAction', 'formMethod']
     };
-    if (['pageLoaded', 'linkClicked', 'formSubmitted'].includes(message.action)) {
-      const key = { pageLoaded: 'pageInfo', linkClicked: 'linkInfo', formSubmitted: 'formInfo' }[message.action as 'pageLoaded'];
-      if (!message[key] || typeof message[key] !== 'object' || Array.isArray(message[key])) throw new Error('Missing payload');
-    }
-    const payload = message.pageInfo || message.linkInfo || message.formInfo || message;
+    const payloadKeys: Record<string, string> = { pageLoaded: 'pageInfo', linkClicked: 'linkInfo', formSubmitted: 'formInfo' };
+    const key = payloadKeys[message.action];
+    const payload = key ? message[key] : message;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Invalid payload');
     for (const key of required[message.action] || []) {
       if (!str(payload[key]) || !payload[key]) throw new Error('Missing or invalid ' + key);
     }
@@ -113,24 +113,26 @@ export class BackgroundMessageService extends BaseMessageService<'background'> {
       if (payload[key] !== undefined && !str(payload[key])) throw new Error('Invalid ' + key);
     }
     if (payload.isNewTab !== undefined && typeof payload.isNewTab !== 'boolean') throw new Error('Invalid isNewTab');
-    if (message.formInfo) {
+    if (message.action === 'formSubmitted') {
       if (!http(payload.formAction) || !['get', 'post'].includes(payload.formMethod.toLowerCase())) throw new Error('Invalid form');
       if (payload.formData && (typeof payload.formData !== 'object' || Array.isArray(payload.formData) || Object.values(payload.formData).some(value => !str(value)))) throw new Error('Invalid form fields');
       payload.formData = {}; // Navigation intent never needs submitted field values.
     }
-    if (typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Invalid payload');
     for (const [key, value] of Object.entries(payload)) {
       if (typeof value === 'string' && !str(value, key === 'title' || key === 'description' ? 4096 : 8192)) throw new Error('Invalid string');
       if (['timestamp', 'loadTime', 'duration'].includes(key) && (typeof value !== 'number' || !Number.isFinite(value) || value < 0)) throw new Error('Invalid number');
       if (['url', 'sourceUrl'].includes(key) && value !== undefined) {
-        if (!http(value) || value !== senderUrl) throw new Error('Document URL mismatch');
+        if (!http(value) || value !== documentUrl) throw new Error('Document URL mismatch');
       }
       if (['targetUrl', 'referrer'].includes(key) && value && !http(value)) throw new Error('Invalid URL');
     }
+    // 内容脚本只能补充当前会话的记录，查询和校验本身不能启动新会话。
+    const sessionId = getSessionManager().getLatestSessionId();
+    if (!sessionId && !['getTabId', 'getNodeId', 'pageActivity'].includes(message.action)) throw new Error('No recording session');
     for (const nodeId of [message.nodeId, payload.sourcePageId].filter(Boolean)) {
       if (!str(nodeId, 2048)) throw new Error('Invalid node');
       const node = await getNavigationStorage().getNode(nodeId);
-      if (!node || node.tabId !== tabId || node.url !== senderUrl || node.sessionId !== getSessionManager().getLatestSessionId()) throw new Error('Node ownership mismatch');
+      if (!node || node.tabId !== tabId || node.url !== documentUrl || node.sessionId !== sessionId) throw new Error('Node ownership mismatch');
     }
   }
 

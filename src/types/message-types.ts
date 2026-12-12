@@ -224,8 +224,7 @@ export interface GetNodeIdRequest extends BaseMessage {
  * 获取节点ID响应
  */
 export interface GetNodeIdResponse extends BaseResponseMessage {
-  nodeId: string;             // 节点ID
-  isNew?: boolean;            // 是否是新创建的节点
+  nodeId: string | null;      // 未找到时返回 null
 }
 
 /**
