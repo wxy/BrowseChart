@@ -1,4 +1,5 @@
 import { getSessionManager } from '../../session/session-manager.js';
+import { recordingHealth } from '../../recording/health.js';
 import { enqueue } from '../../lib/task-queue.js';
 import { Logger } from '../../../lib/utils/logger.js';
 import { UrlUtils } from '../../../lib/utils/url-utils.js';
@@ -19,6 +20,16 @@ import {
 } from '../../../types/session-types.js';
 
 const logger = new Logger('NavigationEventHandler');
+
+// 会话创建失败时，本次导航到不了节点写入路径，需在这里报告漏记。
+async function ensureSessionForNavigation(): Promise<void> {
+  try {
+    await getSessionManager().ensureRecordingSession();
+  } catch (error) {
+    recordingHealth.failed();
+    throw error;
+  }
+}
 
 /**
  * 导航事件处理器
@@ -343,12 +354,12 @@ export class NavigationEventHandler {
         return;
       }
 
-      await getSessionManager().ensureRecordingSession();
       const tabId = details.tabId;
       if (this.tabStateManager.isTabRemoved(tabId)) {
         return;
       }
 
+      await ensureSessionForNavigation();
       const url = details.url;
       // 获取过渡类型和限定词
       const transitionType = details.transitionType || "";
@@ -457,7 +468,6 @@ export class NavigationEventHandler {
         return;
       }
 
-      await getSessionManager().ensureRecordingSession();
       const tabId = details.tabId;
       const url = details.url;
 
@@ -465,6 +475,7 @@ export class NavigationEventHandler {
         return;
       }
 
+      await ensureSessionForNavigation();
       // 检查是否已有相同URL的节点
       const lastId = this.tabStateManager.getLastNodeId(tabId);
       const lastNode = lastId ? await this.navigationStorage.getNode(lastId) : null;
