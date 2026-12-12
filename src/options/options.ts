@@ -24,6 +24,13 @@ function effectiveMaxNodes(value: number): number {
   return Math.max(1, Math.min(500, Math.floor(Number.isFinite(value) ? value : DEFAULT_SETTINGS.maxNodes)));
 }
 
+// 保存和重置成功后会清空草稿，写入期间不接受新编辑。
+function setSettingsDisabled(disabled: boolean): void {
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(
+    'main input, main select, #save-btn, #reset-btn'
+  ).forEach(control => { control.disabled = disabled; });
+}
+
 document.addEventListener('DOMContentLoaded', async function(): Promise<void> {
   if (new URLSearchParams(location.search).has('embedded')) {
     document.documentElement.classList.add('options-embedded');
@@ -57,9 +64,7 @@ document.addEventListener('DOMContentLoaded', async function(): Promise<void> {
       applyThemeToOptionsPage(settings.theme);
     });
     setupEventListeners();
-    document.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(
-      'main input, main select, #save-btn, #reset-btn'
-    ).forEach(control => { control.disabled = false; });
+    setSettingsDisabled(false);
   } catch (error) {
     logger.error(_('options_page_init_failed', '初始化选项页面失败: {0}'), error);
     const notice = document.getElementById('settings-load-error')!;
@@ -459,6 +464,7 @@ async function saveSettings(): Promise<void> {
 
     // 使用设置服务保存
     if (Object.keys(draft).length) {
+      setSettingsDisabled(true);
       await settingsService.updateSettings(draft);
       draft = {};
     }
@@ -470,6 +476,8 @@ async function saveSettings(): Promise<void> {
   } catch (error) {
     logger.error(_('options_save_error', '保存设置时出错'), error);
     showNotification(_('options_save_failed', '保存设置失败'), 'error', 3000);
+  } finally {
+    setSettingsDisabled(false);
   }
 }
 /**
@@ -573,6 +581,7 @@ async function resetSettings(): Promise<void> {
       const authorChanged = Boolean(localStorage.getItem(OCEAN_AUTHOR_STORAGE_KEY));
 
       // 使用设置服务重置
+      setSettingsDisabled(true);
       await settingsService.resetSettings();
       localStorage.removeItem(OCEAN_AUTHOR_STORAGE_KEY);
       oceanAuthor.value = '';
@@ -589,6 +598,8 @@ async function resetSettings(): Promise<void> {
   } catch (error) {
     logger.error(_('options_reset_error', '重置设置时出错'), error);
     showNotification(_('options_reset_failed', '重置设置失败'), 'error');
+  } finally {
+    setSettingsDisabled(false);
   }
 }
 
