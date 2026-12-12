@@ -1,6 +1,6 @@
 const fs = require("fs-extra");
 const path = require("path");
-const glob = require("glob");
+const { globSync } = require("tinyglobby");
 
 class I18nPlugin {
   constructor(options = {}) {
@@ -47,9 +47,6 @@ class I18nPlugin {
 
     // 添加首次运行标记
     this.isFirstWatchRun = true;
-
-    // 缓存已扫描的消息
-    this.cachedMessages = null;
 
     // 定时强制更新功能
     this.lastForceUpdateTime = 0;
@@ -110,31 +107,10 @@ class I18nPlugin {
 
       // 获取发生变化的文件
       const changedFiles = compilation.modifiedFiles || new Set();
-      let shouldProcess = false;
-
-      // 分析变化的文件
-      changedFiles.forEach((file) => {
-        // 如果是插件自己写入的文件，忽略
-        if (this.isRecentlyWrittenByPlugin(file)) {
-          return;
-        }
-
-        // 检查是否是源代码文件
-        const relativePath = path.relative(this.options.srcDir, file);
-        const isSourceFile = this.options.patterns.some((pattern) => {
-          // 使用glob进行匹配
-          const matches = glob.sync(path.join(this.options.srcDir, pattern));
-          const absolutePath = path.resolve(file);
-          return matches.some(match => path.resolve(match) === absolutePath);
-        });
-
-        if (
-          isSourceFile &&
-          !this.options.exclude.some((dir) => relativePath.startsWith(dir))
-        ) {
-          shouldProcess = true;
-        }
-      });
+      const files = this.sourceFiles();
+      const shouldProcess = files.some(file =>
+        changedFiles.has(file) && !this.isRecentlyWrittenByPlugin(file)
+      );
 
       // 如果没有相关文件变化，直接跳过处理
       if (!shouldProcess) {
@@ -143,36 +119,30 @@ class I18nPlugin {
       }
 
       console.log("\n检测到源文件变化，处理本地化消息...");
-      this.processSourceFiles();
+      this.processSourceFiles(files);
       callback();
     });
+  }
+
+  sourceFiles() {
+    const { patterns, srcDir, exclude } = this.options;
+    const ignore = exclude.map(dir => `${dir}/**`);
+    // 保留按文件类型、路径依次提取翻译的顺序。
+    return patterns.flatMap(pattern =>
+      globSync(pattern, { cwd: srcDir, absolute: true, ignore })
+        .map(file => path.resolve(file))
+        .sort((a, b) => a.localeCompare(b, "en"))
+    );
   }
 
   /**
    * 从源代码中扫描本地化消息
    */
-  scanSourceFiles() {
-    if (this.cachedMessages) {
-      return this.cachedMessages;
-    }
-
+  scanSourceFiles(files) {
     console.log("扫描源文件中的本地化信息...");
     const messages = {};
 
-    // 获取匹配的文件
-    const allFiles = [];
-    this.options.patterns.forEach((pattern) => {
-      const files = glob.sync(path.join(this.options.srcDir, pattern), {
-        ignore: this.options.exclude.map((dir) =>
-          path.join(this.options.srcDir, dir, "**")
-        ),
-      });
-      allFiles.push(...files);
-    });
-
-    // 去重
-    const uniqueFiles = [...new Set(allFiles)];
-    console.log(`找到 ${uniqueFiles.length} 个源代码文件`);
+    console.log(`找到 ${files.length} 个源代码文件`);
 
     // 扫描分类统计
     const stats = {
@@ -182,7 +152,7 @@ class I18nPlugin {
     };
 
     // 处理所有文件
-    uniqueFiles.forEach((file) => {
+    files.forEach((file) => {
       try {
         if (/\.(html|htm)$/i.test(file)) {
           this.processHtmlFile(file, messages);
@@ -203,14 +173,12 @@ class I18nPlugin {
 
     // 更详细的扫描统计
     console.log("\n源文件扫描统计:");
-    console.log(`📊 扫描文件总数: ${uniqueFiles.length}`);
+    console.log(`📊 扫描文件总数: ${files.length}`);
     console.log(`📄 TypeScript文件: ${stats.ts}个`);
     console.log(`🌐 HTML文件: ${stats.html}个`);
     console.log(`📦 其他文件: ${stats.other}个`);
     console.log(`📝 提取消息总数: ${Object.keys(messages).length}个`);
 
-    // 缓存结果
-    this.cachedMessages = messages;
     return messages;
   }
 
@@ -307,12 +275,12 @@ class I18nPlugin {
   /**
    * 处理源文件并更新语言文件
    */
-  processSourceFiles() {
+  processSourceFiles(files = this.sourceFiles()) {
     const defaultLang = this.options.defaultLang;
     const tempOutputDir = this.options.tempOutputDir;
 
     // 从源文件中提取消息
-    const extractedMessages = this.scanSourceFiles();
+    const extractedMessages = this.scanSourceFiles(files);
     console.log(`从源代码中提取了 ${Object.keys(extractedMessages).length} 条消息`);
 
     // 处理默认语言文件
