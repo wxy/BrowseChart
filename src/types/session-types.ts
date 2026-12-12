@@ -89,6 +89,7 @@ export interface BrowsingSession {
  * 用于会话列表展示的简化版
  */
 export interface SessionSummary {
+  lastActivity?: number;
   id: string;                 // 会话ID
   title: string;              // 会话标题
   startTime: number;          // 开始时间戳
@@ -171,6 +172,8 @@ export interface SessionUpdateOptions {
   metadata?: SessionMetadata; // 使用更明确的类型
   lastActivity?: number;      // 更新最后活动时间
 }
+
+export type SessionListMode = 'calendar' | 'firstWithRecords';
 
 /**
  * 会话查询选项

@@ -38,7 +38,8 @@ export class NavigationVisualizer implements Visualizer {
       ? this.treeDay?.start ?? this.treeDate
       : this.currentSession?.startTime ?? sessionServiceClient.requestedDay;
   }
-  get oceanDate(): number | undefined {
+  // 瀑布图展示会话起点，日历和按日视图保留用户实际选中的日期。
+  get selectedDay(): number | undefined {
     return this.currentView === 'tree' ? this.graphDate : sessionServiceClient.requestedDay ?? this.graphDate;
   }
 
@@ -64,12 +65,10 @@ export class NavigationVisualizer implements Visualizer {
   }
 
   async selectTreeDay(date: number): Promise<void> {
-    this.treeDate = date;
-    if (sessionServiceClient.requestedDay !== undefined) {
-      const [day] = localDayRange(date);
-      replaceHistorySelection(day);
-      sessionServiceClient.restoreSelection(day);
-    }
+    const [day] = localDayRange(date);
+    this.treeDate = day;
+    replaceHistorySelection(day);
+    sessionServiceClient.restoreSelection(day);
     await this.loadTreeDay(true);
   }
 

@@ -4,10 +4,11 @@ import type { TreeDay, TreeNodeDetails } from '../../lib/graph/tree-day.js';
 import type { OceanDay } from '../../lib/graph/ocean-day.js';
 import type { WaterfallTimeline } from '../../lib/graph/waterfall.js';
 import { BaseMessage, BaseResponse } from './common.js';
-import { BrowsingSession, NavNode } from '../session-types.js';
+import { BrowsingSession, NavNode, SessionSummary } from '../session-types.js';
 // 添加这些新的类型定义
 import { 
     SessionQueryOptions,
+    SessionListMode,
     SessionCreationOptions, 
     SessionUpdateOptions,
     SessionStatistics 
@@ -196,6 +197,8 @@ export namespace BackgroundMessages {
     action: 'getSessions';
     target: 'background';
     options?: SessionQueryOptions;
+    mode?: SessionListMode;
+    date?: number;
   }
 
   /**
@@ -434,15 +437,7 @@ export namespace BackgroundResponses {
    * 获取会话列表响应
    */
   export interface GetSessionsResponse extends BaseResponse {
-    sessions: Array<{
-      id: string;
-      title: string;
-      startTime: number;
-      endTime?: number;
-      isActive: boolean;
-      nodeCount: number;
-      recordCount: number; // 兼容旧代码
-    }>;
+    sessions: SessionSummary[];
   }
 
   /**
