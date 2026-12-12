@@ -41,7 +41,7 @@ BrowseChart processes browsing history locally in the user's browser profile. Pr
 3. Accessible only to the user
 4. Automatically managed with options to delete historical data
 
-Users have complete control over their data, including the ability to view, filter, and delete browsing sessions at any time. The extension includes privacy-focused features like automatic session expiration and data retention controls.
+Users can view and filter their browsing history, choose how long BrowseChart keeps it, or clear all records collected by the extension. They can also choose whether an idle period ends the current session.
 
 ### 安全考虑
 

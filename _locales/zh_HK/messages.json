@@ -3579,6 +3579,10 @@
     "message": "類型",
     "description": "类型标签"
   },
+  "content_unknown_time": {
+    "message": "時間不詳",
+    "description": "没有可用访问时间时显示的文字"
+  },
   "content_time_label": {
     "message": "時間",
     "description": "时间标签"
@@ -4248,15 +4252,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "手動模式",
+    "message": "連續會話",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "每天自動建立新會話，並在空閒一段時間後結束目前會話",
+    "message": "閒置時間達到設定值後會結束會話，下次瀏覽時開始新會話。",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "需要手動建立和結束會話",
+    "message": "閒置或跨日後，瀏覽紀錄仍會歸入目前的會話。",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {

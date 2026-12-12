@@ -4248,15 +4248,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "Manual Mode",
+    "message": "Continuous session",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "Automatically create a new session every day and end the current session after a period of inactivity",
+    "message": "End the session after the selected idle period and start a new one when you browse again.",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "Requires manual creation and termination of sessions",
+    "message": "Keep visits in the same session after a break or when the date changes.",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {

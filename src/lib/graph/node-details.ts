@@ -103,6 +103,7 @@ function formatNavigationType(type: string): string {
     link_click: _('content_nav_type_link_click', '链接点击'),
     address_bar: _('content_nav_type_address_bar', '地址栏输入'),
     form_submit: _('content_nav_type_form_submit', '表单提交'),
+    history: _('vis_utils_node_type_history_navigation', '历史导航'),
     history_back: _('content_nav_type_history_back', '历史后退'),
     history_forward: _('content_nav_type_history_forward', '历史前进'),
     reload: _('content_nav_type_reload', '页面刷新'),

@@ -5,7 +5,7 @@ BrowseChart: Visualisierung des Browserverlaufs
 
 ## Hauptfunktionen
 
-- 📊 **Visualisierung des Browserverlaufs** - Anzeigen von Web-Browserpfaden mithilfe von Baum- und Wasserfalldiagrammen
+- 📊 **Visualisierung des Browserverlaufs** - Besuche im Baumdiagramm, im Wasserfalldiagramm oder auf der Seekarte ansehen
 - 🗂️ **Sitzungsverwaltung** - Automatische Organisation von Browseraktivitäten in sinnvolle Sitzungen
 - 🔄 **Echtzeit-Updates** - Dynamisches Aktualisieren von Navigationsdiagrammen während des Browsens
 - 🛡️ **Datenschutz** - Der Browserverlauf bleibt im lokalen Browserprofil; Einstellungen können über das Browserkonto synchronisiert werden
@@ -40,7 +40,7 @@ BrowseChart: Visualisierung des Browserverlaufs
 
 ### Ansichtsinteraktionen
 
-BrowseChart bietet zwei komplementäre Ansichten: Baumdiagramm und Wasserfalldiagramm.
+Baumdiagramm und Seekarte zeigen Besuche nach Tag, das Wasserfalldiagramm nach Sitzung.
 
 #### Baumdiagramm
 
@@ -63,8 +63,8 @@ Zweck: Zeigt Ereignisse/Anfragen entlang einer Zeitleiste an, um Überlappungen 
 
 Die Optionsseite enthält mehrere Einstellungen zur Anpassung des Verhaltens der Erweiterung:
 
-- Leerlaufschwelle für die Sitzungsaufteilung (wird verwendet, um Sitzungen automatisch zu teilen)
-- Sitzungsmodus-Auswahl (z. B. täglich / manuell / aktivitätsbasiert)
+- **Wochentagsmodus (empfohlen)** Nach der eingestellten Leerlaufzeit endet die Sitzung. Beim nächsten Besuch beginnt eine neue Sitzung.
+- **Fortlaufende Sitzung** Nach einer Pause oder einem Datumswechsel werden neue Besuche derselben Sitzung zugeordnet.
 - Sprachauswahl (wird verwendet, um die Lokalisierungssprache der Benutzeroberfläche zu erzwingen)
 
 Erläuterung: Knotenfilterung, Sichtbarkeitssteuerung und detailliertere Filteroperationen werden durch die Filtersteuerungen in der Seitenleiste oder Steuerungen innerhalb der Ansicht bereitgestellt. Die Optionsseite konzentriert sich auf globales Verhalten und Lokalisierungseinstellungen.
@@ -72,7 +72,7 @@ Erläuterung: Knotenfilterung, Sichtbarkeitssteuerung und detailliertere Filtero
 ### Fehlerbehebung (FAQ)
 
 - Ansicht wird nicht aktualisiert: Aktualisieren Sie die Erweiterungsseite oder versuchen Sie, die Sitzung neu zu laden.
-- Probleme bei der Sitzungsaufteilung: Passen Sie die Leerlaufschwelle auf der Optionsseite an, um eine Aufteilung zu erzielen, die besser den Erwartungen entspricht.
+- Wenn eine längere Pause die Sitzung nicht beendet, prüfen Sie, ob „Fortlaufende Sitzung“ ausgewählt oder die Leerlaufzeit auf 0 gesetzt ist.
 
 ## Datenverwaltung und Datenschutz
 

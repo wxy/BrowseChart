@@ -5,7 +5,7 @@ BrowseChart : Visualisation de l'historique de navigation
 
 ## Fonctionnalités principales
 
-- 📊 **Visualisation de l'historique de navigation** - Affichez les chemins de navigation web à l'aide de diagrammes en arbre et en cascade
+- 📊 **Visualisation de l'historique de navigation** - Consultez vos parcours de navigation en arbre, en cascade ou sur une carte marine
 - 🗂️ **Gestion des sessions** - Organisez automatiquement les activités de navigation en sessions significatives
 - 🔄 **Mises à jour en temps réel** - Mettez à jour dynamiquement les diagrammes de navigation pendant la navigation
 - 🛡️ **Protection de la vie privée** - L’historique de navigation reste dans le profil local du navigateur ; les préférences peuvent être synchronisées via le compte du navigateur
@@ -40,7 +40,7 @@ BrowseChart : Visualisation de l'historique de navigation
 
 ### Interactions avec les vues
 
-BrowseChart propose deux vues complémentaires : le diagramme en arbre et le diagramme en cascade.
+Les vues en arbre et sur carte marine regroupent les visites par jour. La vue en cascade les regroupe par session.
 
 #### Diagramme en arbre
 
@@ -63,8 +63,8 @@ Objectif : Affichez les événements/requêtes le long d'une chronologie, ce qui
 
 La page des options comprend plusieurs préférences pour ajuster le comportement de l'extension :
 
-- Seuil de temps d'inactivité pour la division des sessions (utilisé pour diviser automatiquement les sessions)
-- Sélection du mode de session (par exemple, quotidien / manuel / basé sur l'activité)
+- **Mode jour de semaine (recommandé)** La session se termine après la durée d’inactivité choisie. La prochaine visite ouvre une nouvelle session.
+- **Session continue** Les visites restent dans la même session après une pause ou un changement de date.
 - Sélection de la langue (utilisée pour forcer la langue de localisation de l'interface)
 
 Explication : Le filtrage des nœuds, le contrôle de la visibilité et des opérations de filtrage plus détaillées sont fournis par les contrôles de filtrage dans la barre latérale ou les contrôles dans la vue. La page des options se concentre sur le comportement global et les paramètres de localisation.
@@ -72,7 +72,7 @@ Explication : Le filtrage des nœuds, le contrôle de la visibilité et des opé
 ### Dépannage (FAQ)
 
 - La vue ne se met pas à jour : Actualisez la page de l'extension ou essayez de recharger la session.
-- Problèmes de division des sessions : Ajustez le seuil de temps d'inactivité dans la page des options pour obtenir une division plus conforme aux attentes.
+- Si la session continue après une longue pause, vérifiez si vous avez choisi « Session continue » ou réglé la durée d’inactivité sur 0.
 
 ## Gestion des données et confidentialité
 

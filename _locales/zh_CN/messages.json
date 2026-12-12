@@ -2568,7 +2568,7 @@
     "description": "显示所有节点失败时的错误日志，{0}为错误详情"
   },
   "state_manager_edge_data_extraction_failed": {
-    "message": "无法从边数据中提取源和目标ID：{0}",
+    "message": "无法从边数据中提取源和目标 ID",
     "description": "无法从边数据中提取源和目标ID时的调试日志"
   },
   "state_manager_filter_nodes_message": {
@@ -3579,6 +3579,10 @@
     "message": "类型",
     "description": "类型标签"
   },
+  "content_unknown_time": {
+    "message": "未知时间",
+    "description": "没有可用访问时间时显示的文字"
+  },
   "content_time_label": {
     "message": "时间",
     "description": "时间标签"
@@ -4248,15 +4252,15 @@
     "description": "下拉选项文本 <option> 文本"
   },
   "options_option_manual": {
-    "message": "手动模式",
+    "message": "连续会话",
     "description": "下拉选项文本 <option> 文本"
   },
   "options_desc_daily": {
-    "message": "每天自动创建新会话，并在空闲一段时间后结束当前会话",
+    "message": "达到设定的空闲时长后结束会话，下次浏览时开始新会话。",
     "description": "说明文本 <p> 文本"
   },
   "options_desc_manual": {
-    "message": "需要手动创建和结束会话",
+    "message": "空闲或跨日时，浏览记录仍归入当前会话。",
     "description": "说明文本 <p> 文本"
   },
   "options_label_idle_timeout": {
@@ -4388,7 +4392,7 @@
     "description": "需要重载扩展通知"
   },
   "options_settings_saved_refresh": {
-    "message": "设置已保存 - 请刷新已打开的扩展页以应用新设置",
+    "message": "设置已保存 - 请刷新页面以应用更改",
     "description": "需要刷新页面通知"
   },
   "options_reload_now": {
