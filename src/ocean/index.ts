@@ -18,7 +18,7 @@ import { loadOceanArt } from './art.js';
 import { OceanChart } from './chart.js';
 import { chartHistory, type Arrival, type Island, type Ship } from './history.js';
 import { ChartLight } from './light.js';
-import { nameplateFont, paintNameplate } from './nameplate.js';
+import { paintNameplate } from './nameplate.js';
 import { islandVisibilityAt, prepareReplay, replayAt } from './replay.js';
 import { paintOceanImage } from './snapshot.js';
 
@@ -517,9 +517,6 @@ async function initialize(): Promise<void> {
     if (event.key !== OCEAN_AUTHOR_STORAGE_KEY) return;
     author = event.newValue ?? '';
     renderNameplate();
-  });
-  void document.fonts.load(nameplateFont, 'BrowseChart').then(renderNameplate, error => {
-    console.warn('Unable to load the sea chart nameplate font', error);
   });
   const image = document.querySelector<HTMLCanvasElement>('#ocean-image')!;
   image.addEventListener('contextmenu', () => {
